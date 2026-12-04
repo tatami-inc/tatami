@@ -133,16 +133,45 @@ std::unique_ptr<Extractor<sparse_, oracle_, Value_, Index_> > make_Extractor(
 /**
  * @cond
  */
+// Provided here for back-compatibility.
 template<bool sparse_, bool oracle_, typename Value_, typename Index_, typename ... Args_>
-[[deprecated("use 'make_Extractor()' instead")]]
 auto new_extractor(const Matrix<Value_, Index_>& matrix, const bool row, MaybeOracle<oracle_, Index_> oracle, Args_&&... args) {
     return make_Extractor(matrix, row, std::move(oracle), std::forward<Args_>(args)...);
 }
 
 template<bool sparse_, bool oracle_, typename Value_, typename Index_, typename ... Args_>
-[[deprecated("use 'make_Extractor()' instead")]]
 auto new_extractor(const Matrix<Value_, Index_>* ptr, bool row, tatami::MaybeOracle<oracle_, Index_> oracle, Args_&&... args) {
     return new_extractor<sparse_, oracle_, Value_, Index_>(*ptr, row, std::move(oracle), std::forward<Args_>(args)...);
+}
+
+template<bool sparse_, bool oracle_, typename Value_, typename Index_>
+std::unique_ptr<Extractor<sparse_, oracle_, Value_, Index_> > make_Extractor(
+    const Matrix<Value_, Index_>& matrix,
+    const bool row,
+    MaybeOracle<oracle_, Index_> oracle
+) {
+    return make_Extractor<sparse_, oracle_>(matrix, row, std::move(oracle), tatami::Options()); 
+}
+
+template<bool sparse_, bool oracle_, typename Value_, typename Index_>
+std::unique_ptr<Extractor<sparse_, oracle_, Value_, Index_> > make_Extractor(
+    const Matrix<Value_, Index_>& matrix,
+    const bool row,
+    MaybeOracle<oracle_, Index_> oracle,
+    Index_ block_start,
+    Index_ block_length
+) {
+    return make_Extractor<sparse_, oracle_>(matrix, row, std::move(oracle), block_start, block_length, tatami::Options()); 
+}
+
+template<bool sparse_, bool oracle_, typename Value_, typename Index_>
+std::unique_ptr<Extractor<sparse_, oracle_, Value_, Index_> > make_Extractor(
+    const Matrix<Value_, Index_>& matrix,
+    const bool row,
+    MaybeOracle<oracle_, Index_> oracle,
+    VectorPtr<Index_> indices_ptr
+) {
+    return make_Extractor<sparse_, oracle_>(matrix, row, std::move(oracle), std::move(indices_ptr), tatami::Options()); 
 }
 /**
  * @endcond
