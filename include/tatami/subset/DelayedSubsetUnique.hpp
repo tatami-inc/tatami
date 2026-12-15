@@ -4,7 +4,6 @@
 #include "utils.hpp"
 #include "../base/Matrix.hpp"
 #include "../utils/copy.hpp"
-#include "../utils/make_Extractor.hpp"
 
 #include <algorithm>
 #include <numeric>
@@ -57,7 +56,7 @@ public:
         const Matrix<Value_, Index_>& matrix,
         const SubsetStorage_& subset,
         const bool row,
-        MaybeOracle<oracle_, Index_> oracle,
+        OracleOrNullPtr<oracle_, Index_> oracle,
         const Options& opt
     ) {
         auto processed = format_dense_parallel<Index_>(subset, subset.size(), [&](Index_ i) -> Index_ { return i; });
@@ -69,7 +68,7 @@ public:
         const Matrix<Value_, Index_>& matrix,
         const SubsetStorage_& subset,
         const bool row,
-        MaybeOracle<oracle_, Index_> oracle,
+        OracleOrNullPtr<oracle_, Index_> oracle,
         const Index_ block_start,
         const Index_ block_length,
         const Options& opt
@@ -83,7 +82,7 @@ public:
         const Matrix<Value_, Index_>& matrix,
         const SubsetStorage_& subset,
         const bool row,
-        MaybeOracle<oracle_, Index_> oracle,
+        OracleOrNullPtr<oracle_, Index_> oracle,
         VectorPtr<Index_> indices_ptr,
         const Options& opt
     ) {
@@ -97,11 +96,11 @@ private:
         const Matrix<Value_, Index_>& matrix,
         DenseParallelResults<Index_> processed,
         const bool row,
-        MaybeOracle<oracle_, Index_> oracle,
+        OracleOrNullPtr<oracle_, Index_> oracle,
         const Options& opt
     ) {
         resize_container_to_Index_size(my_holding_vbuffer, processed.sorted.size()); // processed.sorted.size() should fit in an Index_, hence the cast is safe.
-        my_ext = make_Extractor<false, oracle_>(matrix, row, std::move(oracle), subset_utils::as_VectorPtr(std::move(processed.sorted)), opt);
+        my_ext = matrix.dense(row, std::move(oracle), subset_utils::as_VectorPtr(std::move(processed.sorted)), opt);
         my_permutation = std::move(processed.permutation);
     }
 
@@ -146,7 +145,7 @@ public:
         const SubsetStorage_& subset,
         const std::vector<Index_>& remap,
         const bool row,
-        MaybeOracle<oracle_, Index_> oracle,
+        OracleOrNullPtr<oracle_, Index_> oracle,
         const Options& opt
     ) : 
         my_remapping(remap) 
@@ -161,7 +160,7 @@ public:
         const SubsetStorage_& subset,
         const std::vector<Index_>& remap,
         const bool row,
-        MaybeOracle<oracle_, Index_> oracle,
+        OracleOrNullPtr<oracle_, Index_> oracle,
         const Index_ block_start,
         const Index_ block_length,
         const Options& opt
@@ -178,7 +177,7 @@ public:
         const SubsetStorage_& subset,
         const std::vector<Index_>& remap,
         const bool row,
-        MaybeOracle<oracle_, Index_> oracle,
+        OracleOrNullPtr<oracle_, Index_> oracle,
         VectorPtr<Index_> indices_ptr,
         const Options& opt
     ) : 
@@ -190,7 +189,7 @@ public:
     }
 
 private:
-    void initialize(const Matrix<Value_, Index_>& matrix, std::vector<Index_> sorted, const bool row, MaybeOracle<oracle_, Index_> oracle, Options opt) {
+    void initialize(const Matrix<Value_, Index_>& matrix, std::vector<Index_> sorted, const bool row, OracleOrNullPtr<oracle_, Index_> oracle, Options opt) {
         my_needs_value = opt.sparse_extract_value;
         my_needs_index = opt.sparse_extract_index;
         my_needs_sort = opt.sparse_ordered_index;
@@ -216,7 +215,7 @@ private:
             ; // no 'my_holding_ibuffer' required as a user-provided 'index_buffer' should be available.
         }
 
-        my_ext = make_Extractor<true, oracle_>(matrix, row, std::move(oracle), subset_utils::as_VectorPtr(std::move(sorted)), opt);
+        my_ext = matrix.sparse(row, std::move(oracle), subset_utils::as_VectorPtr(std::move(sorted)), opt);
     }
 
 public:
@@ -408,7 +407,7 @@ private:
                 *my_matrix,
                 my_subset,
                 row,
-                false,
+                nullptr,
                 std::forward<Args_>(args)...
             );
         }
@@ -461,7 +460,7 @@ private:
                 my_subset,
                 my_mapping_single,
                 row,
-                false,
+                nullptr,
                 std::forward<Args_>(args)...
             );
         }

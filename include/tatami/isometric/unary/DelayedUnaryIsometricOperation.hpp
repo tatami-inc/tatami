@@ -3,7 +3,6 @@
 
 #include "../../base/Matrix.hpp"
 #include "../../utils/copy.hpp"
-#include "../../utils/make_Extractor.hpp"
 #include "../../utils/Index_to_container.hpp"
 #include "../depends_utils.hpp"
 #include "helper_interface.hpp"
@@ -44,13 +43,13 @@ public:
         const Matrix<InputValue_, Index_>& matrix, 
         const Helper_& helper, 
         const bool row, 
-        MaybeOracle<oracle_, Index_> oracle, 
+        OracleOrNullPtr<oracle_, Index_> oracle, 
         const Options& opt) :
         my_helper(helper),
         my_row(row),
         my_oracle(oracle, my_helper, row),
         my_extent(row ? matrix.ncol() : matrix.nrow()),
-        my_ext(make_Extractor<false, oracle_>(matrix, row, std::move(oracle), opt))
+        my_ext(matrix.dense(row, std::move(oracle), opt))
     {
         if constexpr(!same_value) {
             resize_container_to_Index_size(my_holding_buffer, my_extent);
@@ -61,7 +60,7 @@ private:
     const Helper_& my_helper;
 
     bool my_row;
-    DelayedIsometricOperation_internal::MaybeOracleDepends<oracle_, Helper_, Index_> my_oracle;
+    DelayedIsometricOperation_internal::OracleDependencyResolver<oracle_, Helper_, Index_> my_oracle;
     Index_ my_extent;
 
     std::unique_ptr<DenseExtractor<oracle_, InputValue_, Index_> > my_ext;
@@ -90,7 +89,7 @@ public:
         const Matrix<InputValue_, Index_>& matrix, 
         const Helper_& helper, 
         const bool row, 
-        MaybeOracle<oracle_, Index_> oracle, 
+        OracleOrNullPtr<oracle_, Index_> oracle, 
         const Index_ block_start,
         const Index_ block_length,
         const Options& opt) :
@@ -99,7 +98,7 @@ public:
         my_oracle(oracle, my_helper, row),
         my_block_start(block_start),
         my_block_length(block_length),
-        my_ext(make_Extractor<false, oracle_>(matrix, row, std::move(oracle), block_start, block_length, opt))
+        my_ext(matrix.dense(row, std::move(oracle), block_start, block_length, opt))
     {
         if constexpr(!same_value) {
             resize_container_to_Index_size(my_holding_buffer, my_block_length);
@@ -110,7 +109,7 @@ private:
     const Helper_& my_helper;
 
     bool my_row;
-    DelayedIsometricOperation_internal::MaybeOracleDepends<oracle_, Helper_, Index_> my_oracle;
+    DelayedIsometricOperation_internal::OracleDependencyResolver<oracle_, Helper_, Index_> my_oracle;
     Index_ my_block_start, my_block_length;
 
     std::unique_ptr<DenseExtractor<oracle_, InputValue_, Index_> > my_ext;
@@ -139,14 +138,14 @@ public:
         const Matrix<InputValue_, Index_>& matrix, 
         const Helper_& helper, 
         const bool row, 
-        MaybeOracle<oracle_, Index_> oracle, 
+        OracleOrNullPtr<oracle_, Index_> oracle, 
         VectorPtr<Index_> indices_ptr,
         const Options& opt) :
         my_helper(helper),
         my_row(row),
         my_oracle(oracle, my_helper, row),
         my_indices_ptr(indices_ptr),
-        my_ext(make_Extractor<false, oracle_>(matrix, row, std::move(oracle), std::move(indices_ptr), opt))
+        my_ext(matrix.dense(row, std::move(oracle), std::move(indices_ptr), opt))
     {
         if constexpr(!same_value) {
             resize_container_to_Index_size(my_holding_buffer, my_indices_ptr->size());
@@ -157,7 +156,7 @@ private:
     const Helper_& my_helper;
 
     bool my_row;
-    DelayedIsometricOperation_internal::MaybeOracleDepends<oracle_, Helper_, Index_> my_oracle;
+    DelayedIsometricOperation_internal::OracleDependencyResolver<oracle_, Helper_, Index_> my_oracle;
     VectorPtr<Index_> my_indices_ptr;
 
     std::unique_ptr<DenseExtractor<oracle_, InputValue_, Index_> > my_ext;
@@ -198,7 +197,7 @@ public:
         const Matrix<InputValue_, Index_>& matrix, 
         const Helper_& helper,
         const bool row,
-        MaybeOracle<oracle_, Index_> oracle,
+        OracleOrNullPtr<oracle_, Index_> oracle,
         Options opt) :
         my_helper(helper),
         my_row(row),
@@ -209,7 +208,7 @@ public:
     {
         opt.sparse_extract_value = true;
         opt.sparse_extract_index = true;
-        my_ext = make_Extractor<true, oracle_>(matrix, my_row, std::move(oracle), opt);
+        my_ext = matrix.sparse(my_row, std::move(oracle), opt);
 
         if constexpr(!same_value) {
             resize_container_to_Index_size(my_result_vbuffer, my_extent);
@@ -220,7 +219,7 @@ private:
     const Helper_& my_helper;
 
     bool my_row;
-    DelayedIsometricOperation_internal::MaybeOracleDepends<oracle_, Helper_, Index_> my_oracle;
+    DelayedIsometricOperation_internal::OracleDependencyResolver<oracle_, Helper_, Index_> my_oracle;
     Index_ my_extent;
 
     std::vector<InputValue_> my_vbuffer;
@@ -269,7 +268,7 @@ public:
         const Matrix<InputValue_, Index_>& matrix, 
         const Helper_& helper,
         const bool row,
-        MaybeOracle<oracle_, Index_> oracle,
+        OracleOrNullPtr<oracle_, Index_> oracle,
         const Index_ block_start,
         const Index_ block_length,
         Options opt) :
@@ -283,7 +282,7 @@ public:
     {
         opt.sparse_extract_value = true;
         opt.sparse_extract_index = true;
-        my_ext = make_Extractor<true, oracle_>(matrix, row, std::move(oracle), block_start, block_length, opt);
+        my_ext = matrix.sparse(row, std::move(oracle), block_start, block_length, opt);
 
         if constexpr(!same_value) {
             resize_container_to_Index_size(my_result_vbuffer, my_block_length);
@@ -294,7 +293,7 @@ private:
     const Helper_& my_helper;
 
     bool my_row;
-    DelayedIsometricOperation_internal::MaybeOracleDepends<oracle_, Helper_, Index_> my_oracle;
+    DelayedIsometricOperation_internal::OracleDependencyResolver<oracle_, Helper_, Index_> my_oracle;
     Index_ my_block_start, my_block_length;
 
     std::vector<InputValue_> my_vbuffer;
@@ -343,7 +342,7 @@ public:
         const Matrix<InputValue_, Index_>& matrix, 
         const Helper_& helper,
         const bool row,
-        MaybeOracle<oracle_, Index_> oracle,
+        OracleOrNullPtr<oracle_, Index_> oracle,
         VectorPtr<Index_> indices_ptr,
         Options opt) :
         my_helper(helper),
@@ -370,7 +369,7 @@ public:
         }
 
         // Construct my_ext here, because we need to get the size for my_extent before moving indices_ptr.
-        my_ext = make_Extractor<true, oracle_>(matrix, my_row, std::move(oracle), std::move(indices_ptr), opt);
+        my_ext = matrix.sparse(my_row, std::move(oracle), std::move(indices_ptr), opt);
 
         if constexpr(!same_value) {
             resize_container_to_Index_size(my_result_vbuffer, my_extent);
@@ -381,7 +380,7 @@ private:
     const Helper_& my_helper;
 
     bool my_row;
-    DelayedIsometricOperation_internal::MaybeOracleDepends<oracle_, Helper_, Index_> my_oracle;
+    DelayedIsometricOperation_internal::OracleDependencyResolver<oracle_, Helper_, Index_> my_oracle;
     Index_ my_extent;
 
     std::vector<InputValue_> my_vbuffer;
@@ -440,12 +439,12 @@ public:
         const Matrix<InputValue_, Index_>& matrix, 
         const Helper_& helper, 
         const bool row, 
-        MaybeOracle<oracle_, Index_> oracle, 
+        OracleOrNullPtr<oracle_, Index_> oracle, 
         const Options& opt) :
         my_helper(helper),
         my_row(row),
         my_oracle(oracle, my_helper, row),
-        my_ext(make_Extractor<true, oracle_>(matrix, row, std::move(oracle), opt)) 
+        my_ext(matrix.sparse(row, std::move(oracle), opt)) 
     {
         initialize(opt, row ? matrix.ncol() : matrix.nrow());
     }
@@ -454,14 +453,14 @@ public:
         const Matrix<InputValue_, Index_>& matrix, 
         const Helper_& helper, 
         const bool row, 
-        MaybeOracle<oracle_, Index_> oracle, 
+        OracleOrNullPtr<oracle_, Index_> oracle, 
         const Index_ block_start,
         const Index_ block_length,
         const Options& opt) :
         my_helper(helper),
         my_row(row),
         my_oracle(oracle, my_helper, row),
-        my_ext(make_Extractor<true, oracle_>(matrix, row, std::move(oracle), block_start, block_length, opt)) 
+        my_ext(matrix.sparse(row, std::move(oracle), block_start, block_length, opt)) 
     {
         initialize(opt, block_length);
     }
@@ -470,7 +469,7 @@ public:
         const Matrix<InputValue_, Index_>& matrix, 
         const Helper_& helper, 
         const bool row, 
-        MaybeOracle<oracle_, Index_> oracle, 
+        OracleOrNullPtr<oracle_, Index_> oracle, 
         VectorPtr<Index_> indices_ptr,
         const Options& opt) :
         my_helper(helper),
@@ -480,14 +479,14 @@ public:
         initialize(opt, indices_ptr->size()); 
 
         // Need to construct this here so that indices_ptr isn't moved until after calling initialize().
-        my_ext = make_Extractor<true, oracle_>(matrix, row, std::move(oracle), std::move(indices_ptr), opt);
+        my_ext = matrix.sparse(row, std::move(oracle), std::move(indices_ptr), opt);
     }
 
 private:
     const Helper_& my_helper;
 
     bool my_row;
-    DelayedIsometricOperation_internal::MaybeOracleDepends<oracle_, Helper_, Index_> my_oracle;
+    DelayedIsometricOperation_internal::OracleDependencyResolver<oracle_, Helper_, Index_> my_oracle;
 
     std::unique_ptr<SparseExtractor<oracle_, InputValue_, Index_> > my_ext;
 
@@ -541,21 +540,21 @@ public:
         const Matrix<InputValue_, Index_>& matrix,
         const Helper_& helper, 
         const bool row, 
-        MaybeOracle<oracle_, Index_> oracle, 
+        OracleOrNullPtr<oracle_, Index_> oracle, 
         Options opt) :
         my_helper(helper),
         my_row(row),
         my_oracle(oracle, my_helper, row)
     {
         initialize(opt, row ? matrix.ncol() : matrix.nrow());
-        my_ext = make_Extractor<true, oracle_>(matrix, row, std::move(oracle), opt);
+        my_ext = matrix.sparse(row, std::move(oracle), opt);
     }
 
     SparseNeedsIndices(
         const Matrix<InputValue_, Index_>& matrix,
         const Helper_& helper, 
         const bool row, 
-        MaybeOracle<oracle_, Index_> oracle, 
+        OracleOrNullPtr<oracle_, Index_> oracle, 
         const Index_ block_start,
         const Index_ block_length,
         Options opt) :
@@ -564,14 +563,14 @@ public:
         my_oracle(oracle, my_helper, row)
     {
         initialize(opt, block_length);
-        my_ext = make_Extractor<true, oracle_>(matrix, row, std::move(oracle), block_start, block_length, opt);
+        my_ext = matrix.sparse(row, std::move(oracle), block_start, block_length, opt);
     }
 
     SparseNeedsIndices(
         const Matrix<InputValue_, Index_>& matrix,
         const Helper_& helper, 
         const bool row, 
-        MaybeOracle<oracle_, Index_> oracle, 
+        OracleOrNullPtr<oracle_, Index_> oracle, 
         VectorPtr<Index_> indices_ptr,
         Options opt) :
         my_helper(helper),
@@ -581,7 +580,7 @@ public:
         initialize(opt, indices_ptr->size());
 
         // Construct my_ext here, because we need to get the number of indices first before moving indices_ptr.
-        my_ext = make_Extractor<true, oracle_>(matrix, row, std::move(oracle), std::move(indices_ptr), opt);
+        my_ext = matrix.sparse(row, std::move(oracle), std::move(indices_ptr), opt);
     }
 
 private:
@@ -613,7 +612,7 @@ private:
     const Helper_& my_helper;
 
     bool my_row;
-    DelayedIsometricOperation_internal::MaybeOracleDepends<oracle_, Helper_, Index_> my_oracle;
+    DelayedIsometricOperation_internal::OracleDependencyResolver<oracle_, Helper_, Index_> my_oracle;
 
     bool my_report_value, my_report_index;
     std::vector<Index_> my_ibuffer;
@@ -744,7 +743,7 @@ private:
     template<bool oracle_>
     std::unique_ptr<DenseExtractor<oracle_, OutputValue_, Index_> > dense_basic_internal(
         const bool row,
-        MaybeOracle<oracle_, Index_> oracle,
+        OracleOrNullPtr<oracle_, Index_> oracle,
         const Options& opt
     ) const {
         return std::make_unique<DelayedUnaryIsometricOperation_internal::DenseBasicFull<oracle_, OutputValue_, InputValue_, Index_, Helper_> >(
@@ -759,7 +758,7 @@ private:
     template<bool oracle_>
     std::unique_ptr<DenseExtractor<oracle_, OutputValue_, Index_> > dense_basic_internal(
         const bool row,
-        MaybeOracle<oracle_, Index_> oracle,
+        OracleOrNullPtr<oracle_, Index_> oracle,
         const Index_ block_start,
         const Index_ block_length,
         const Options& opt
@@ -778,7 +777,7 @@ private:
     template<bool oracle_>
     std::unique_ptr<DenseExtractor<oracle_, OutputValue_, Index_> > dense_basic_internal(
         const bool row,
-        MaybeOracle<oracle_, Index_> oracle,
+        OracleOrNullPtr<oracle_, Index_> oracle,
         VectorPtr<Index_> indices_ptr,
         const Options& opt
     ) const {
@@ -795,7 +794,7 @@ private:
     template<bool oracle_>
     std::unique_ptr<DenseExtractor<oracle_, OutputValue_, Index_> > dense_expanded_internal(
         const bool row,
-        MaybeOracle<oracle_, Index_> oracle,
+        OracleOrNullPtr<oracle_, Index_> oracle,
         const Options& opt
     ) const {
         return std::make_unique<DelayedUnaryIsometricOperation_internal::DenseExpandedFull<oracle_, OutputValue_, InputValue_, Index_, Helper_> >(
@@ -810,7 +809,7 @@ private:
     template<bool oracle_>
     std::unique_ptr<DenseExtractor<oracle_, OutputValue_, Index_> > dense_expanded_internal(
         const bool row,
-        MaybeOracle<oracle_, Index_> oracle,
+        OracleOrNullPtr<oracle_, Index_> oracle,
         const Index_ block_start,
         const Index_ block_length,
         const Options& opt
@@ -829,7 +828,7 @@ private:
     template<bool oracle_>
     std::unique_ptr<DenseExtractor<oracle_, OutputValue_, Index_> > dense_expanded_internal(
         const bool row,
-        MaybeOracle<oracle_, Index_> oracle,
+        OracleOrNullPtr<oracle_, Index_> oracle,
         VectorPtr<Index_> indices_ptr,
         const Options& opt
     ) const {
@@ -861,7 +860,7 @@ public:
         const bool row,
         const Options& opt
     ) const {
-        return dense_internal<false>(row, false, opt);
+        return dense_internal<false>(row, nullptr, opt);
     }
 
     std::unique_ptr<MyopicDenseExtractor<OutputValue_, Index_> > dense(
@@ -870,7 +869,7 @@ public:
         const Index_ block_length,
         const Options& opt
     ) const {
-        return dense_internal<false>(row, false, block_start, block_length, opt);
+        return dense_internal<false>(row, nullptr, block_start, block_length, opt);
     }
     
     std::unique_ptr<MyopicDenseExtractor<OutputValue_, Index_> > dense(
@@ -878,7 +877,7 @@ public:
         VectorPtr<Index_> indices_ptr,
         const Options& opt
     ) const {
-        return dense_internal<false>(row, false, std::move(indices_ptr), opt);
+        return dense_internal<false>(row, nullptr, std::move(indices_ptr), opt);
     }
 
     /*********************
@@ -888,7 +887,7 @@ private:
     template<bool oracle_, typename ... Args_>
     std::unique_ptr<SparseExtractor<oracle_, OutputValue_, Index_> > sparse_to_dense_internal(
         const bool row,
-        MaybeOracle<oracle_, Index_> oracle,
+        OracleOrNullPtr<oracle_, Index_> oracle,
         const Options& opt
     ) const {
         return std::make_unique<FullSparsifiedWrapper<oracle_, OutputValue_, Index_> >(
@@ -901,7 +900,7 @@ private:
     template<bool oracle_, typename ... Args_>
     std::unique_ptr<SparseExtractor<oracle_, OutputValue_, Index_> > sparse_to_dense_internal(
         const bool row,
-        MaybeOracle<oracle_, Index_> oracle,
+        OracleOrNullPtr<oracle_, Index_> oracle,
         const Index_ block_start,
         const Index_ block_length,
         const Options& opt
@@ -917,7 +916,7 @@ private:
     template<bool oracle_, typename ... Args_>
     std::unique_ptr<SparseExtractor<oracle_, OutputValue_, Index_> > sparse_to_dense_internal(
         const bool row,
-        MaybeOracle<oracle_, Index_> oracle,
+        OracleOrNullPtr<oracle_, Index_> oracle,
         VectorPtr<Index_> indices_ptr,
         const Options& opt
     ) const {
@@ -931,7 +930,7 @@ private:
     template<bool oracle_, typename ... Args_>
     std::unique_ptr<SparseExtractor<oracle_, OutputValue_, Index_> > sparse_internal(
         const bool row,
-        MaybeOracle<oracle_, Index_> oracle,
+        OracleOrNullPtr<oracle_, Index_> oracle,
         Args_&& ... args
     ) const {
         if (my_helper->is_sparse() && my_matrix->is_sparse()) { 
@@ -962,7 +961,7 @@ public:
         const bool row,
         const Options& opt
     ) const {
-        return sparse_internal<false>(row, false, opt);
+        return sparse_internal<false>(row, nullptr, opt);
     }
 
     std::unique_ptr<MyopicSparseExtractor<OutputValue_, Index_> > sparse(
@@ -971,7 +970,7 @@ public:
         const Index_ block_length,
         const Options& opt
     ) const {
-        return sparse_internal<false>(row, false, block_start, block_length, opt);
+        return sparse_internal<false>(row, nullptr, block_start, block_length, opt);
     }
     
     std::unique_ptr<MyopicSparseExtractor<OutputValue_, Index_> > sparse(
@@ -979,7 +978,7 @@ public:
         VectorPtr<Index_> indices_ptr,
         const Options& opt
     ) const {
-        return sparse_internal<false>(row, false, std::move(indices_ptr), opt);
+        return sparse_internal<false>(row, nullptr, std::move(indices_ptr), opt);
     }
 
     /**********************

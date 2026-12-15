@@ -4,7 +4,6 @@
 #include <vector>
 #include <optional>
 
-#include "../utils/make_Extractor.hpp"
 #include "../utils/ConsecutiveOracle.hpp"
 #include "../utils/Index_to_container.hpp"
 
@@ -59,7 +58,7 @@ std::optional<CountNonZerosPerThread<Index_, Count_> > count_sparse_non_zeros_in
             Options opt;
             opt.sparse_extract_value = false;
             opt.sparse_ordered_index = false;
-            auto wrk = make_Extractor<true, true>(matrix, !row, make_ConsecutiveOracle(start, length), opt);
+            auto wrk = matrix.sparse(!row, make_ConsecutiveOracle(start, length), opt);
             auto buffer_i = create_container_of_Index_size<std::vector<Index_> >(primary);
             for (Index_ x = 0; x < length; ++x) {
                 const auto range = wrk->fetch(NULL, buffer_i.data());
@@ -69,7 +68,7 @@ std::optional<CountNonZerosPerThread<Index_, Count_> > count_sparse_non_zeros_in
             }
 
         } else {
-            auto wrk = make_Extractor<false, true>(matrix, !row, make_ConsecutiveOracle(start, length), Options());
+            auto wrk = matrix.dense(!row, make_ConsecutiveOracle(start, length), Options());
             auto buffer_v = create_container_of_Index_size<std::vector<Value_> >(primary);
             for (Index_ x = 0; x < length; ++x) {
                 const auto ptr = wrk->fetch(buffer_v.data());
@@ -130,7 +129,7 @@ std::vector<SparseRange<Value_, Index_> > extract_sparse_matrix(
 
     if (matrix.is_sparse()) {
         parallelize([&](const int, const Index_ start, const Index_ length) -> void {
-            auto wrk = make_Extractor<true, true>(matrix, row, make_ConsecutiveOracle(start, length), Options());
+            auto wrk = matrix.sparse(row, make_ConsecutiveOracle(start, length), Options());
             auto buffer_v = create_container_of_Index_size<std::vector<Value_> >(secondary);
             auto buffer_i = create_container_of_Index_size<std::vector<Index_> >(secondary);
 
@@ -153,7 +152,7 @@ std::vector<SparseRange<Value_, Index_> > extract_sparse_matrix(
 
     } else {
         parallelize([&](const int, const Index_ start, const Index_ length) -> void {
-            auto wrk = make_Extractor<false, true>(matrix, row, make_ConsecutiveOracle(start, length), Options());
+            auto wrk = matrix.dense(row, make_ConsecutiveOracle(start, length), Options());
             auto buffer_v = create_container_of_Index_size<std::vector<Value_> >(secondary);
 
             for (Index_ p = start, pend = start + length; p < pend; ++p) {

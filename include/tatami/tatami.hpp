@@ -38,7 +38,6 @@
 #include "utils/ConsecutiveOracle.hpp"
 #include "utils/parallelize.hpp"
 #include "utils/FixedOracle.hpp"
-#include "utils/make_Extractor.hpp"
 #include "utils/make_Wrapper.hpp"
 
 #include "utils/deprecated/ArrayView.hpp"
@@ -46,6 +45,7 @@
 #include "utils/deprecated/ElementType.hpp"
 #include "utils/deprecated/SomeNumericArray.hpp"
 #include "utils/deprecated/process_consecutive_indices.hpp"
+#include "utils/deprecated/new_extractor.hpp"
 #include "utils/deprecated/consecutive_extractor.hpp"
 
 /**

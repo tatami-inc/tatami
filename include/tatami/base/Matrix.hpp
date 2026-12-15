@@ -212,6 +212,67 @@ public:
         const Options& opt
     ) const = 0;
 
+public:
+    /**
+     * Overload of the myopic `dense(bool, const Options&) const` method with a placeholder for the second argument.
+     * This allows templated functions to easily switch between the myopic and oracular methods by replacing the second argument.
+     *
+     * @param row See `dense(bool, const Options&) const` for details.
+     * @param not_oracle A placeholder for the oracle argument in `dense(bool, std::shared_ptr<const Oracle<Index_> >, const Options&) const`.
+     * @param opt See `dense(bool, const Options&) const` for details.
+     *
+     * @return As described for `dense(bool, const Options&) const`. 
+     */
+    std::unique_ptr<MyopicDenseExtractor<Value_, Index_> > dense(
+        bool row,
+        [[maybe_unused]] std::nullptr_t not_oracle,
+        const Options& opt
+    ) const {
+        return dense(row, opt);
+    }
+
+    /**
+     * Overload of the myopic `dense(bool, Index_, Index_, const Options&) const` method with a placeholder for the second argument.
+     * This allows templated functions to easily switch between the myopic and oracular methods by replacing the second argument.
+     *
+     * @param row See `dense(bool, Index_, Index_, const Options&) const` for details.
+     * @param not_oracle A placeholder for the oracle argument in `dense(bool, std::shared_ptr<const Oracle<Index_> >, Index_, Index_, const Options&) const`.
+     * @param block_start See `dense(bool, Index_, Index_, const Options&) const` for details.
+     * @param block_length See `dense(bool, Index_, Index_, const Options&) const` for details.
+     * @param opt See `dense(bool, Index_, Index_, const Options&) const` for details.
+     *
+     * @return As described for `dense(bool, Index_, Index_, const Options&) const`. 
+     */
+    std::unique_ptr<MyopicDenseExtractor<Value_, Index_> > dense(
+        bool row,
+        [[maybe_unused]] std::nullptr_t not_oracle,
+        Index_ block_start,
+        Index_ block_length,
+        const Options& opt
+    ) const {
+        return dense(row, block_start, block_length, opt);
+    }
+
+    /**
+     * Overload of the myopic `dense(bool, VectorPtr<Index_>, const Options&) const` method with a placeholder for the second argument.
+     * This allows templated functions to easily switch between the myopic and oracular methods by replacing the second argument.
+     *
+     * @param row See `dense(bool, VectorPtr<Index_>, const Options&) const` for details.
+     * @param not_oracle A placeholder for the oracle argument in `dense(bool, std::shared_ptr<const Oracle<Index_> >, VectorPtr<Index_>, const Options&) const`.
+     * @param indices_ptr See `dense(bool, VectorPtr<Index_>, const Options&) const` for details.
+     * @param opt See `dense(bool, VectorPtr<Index_>, const Options&) const` for details.
+     *
+     * @return As described for `dense(bool, VectorPtr<Index_>, const Options&) const`. 
+     */
+    std::unique_ptr<MyopicDenseExtractor<Value_, Index_> > dense(
+        bool row,
+        [[maybe_unused]] std::nullptr_t not_oracle,
+        VectorPtr<Index_> indices_ptr,
+        const Options& opt
+    ) const {
+        return dense(row, std::move(indices_ptr), opt);
+    }
+
     /**
      * @cond
      */
@@ -350,6 +411,67 @@ public:
         VectorPtr<Index_> indices_ptr,
         const Options& opt
     ) const = 0;
+
+public:
+    /**
+     * Overload of the myopic `sparse(bool, const Options&) const` method with a placeholder for the second argument.
+     * This allows templated functions to easily switch between the myopic and oracular methods by replacing the second argument.
+     *
+     * @param row See `sparse(bool, const Options&) const` for details.
+     * @param not_oracle A placeholder for the oracle argument in `sparse(bool, std::shared_ptr<const Oracle<Index_> >, const Options&) const`.
+     * @param opt See `sparse(bool, const Options&) const` for details.
+     *
+     * @return As described for `sparse(bool, const Options&) const`. 
+     */
+    std::unique_ptr<MyopicSparseExtractor<Value_, Index_> > sparse(
+        bool row,
+        [[maybe_unused]] std::nullptr_t not_oracle,
+        const Options& opt
+    ) const {
+        return sparse(row, opt);
+    }
+
+    /**
+     * Overload of the myopic `sparse(bool, Index_, Index_, const Options&) const` method with a placeholder for the second argument.
+     * This allows templated functions to easily switch between the myopic and oracular methods by replacing the second argument.
+     *
+     * @param row See `sparse(bool, Index_, Index_, const Options&) const` for details.
+     * @param not_oracle A placeholder for the oracle argument in `sparse(bool, std::shared_ptr<const Oracle<Index_> >, Index_, Index_, const Options&) const`.
+     * @param block_start See `sparse(bool, Index_, Index_, const Options&) const` for details.
+     * @param block_length See `sparse(bool, Index_, Index_, const Options&) const` for details.
+     * @param opt See `sparse(bool, Index_, Index_, const Options&) const` for details.
+     *
+     * @return As described for `sparse(bool, Index_, Index_, const Options&) const`. 
+     */
+    std::unique_ptr<MyopicSparseExtractor<Value_, Index_> > sparse(
+        bool row,
+        [[maybe_unused]] std::nullptr_t not_oracle,
+        Index_ block_start,
+        Index_ block_length,
+        const Options& opt
+    ) const {
+        return sparse(row, block_start, block_length, opt);
+    }
+
+    /**
+     * Overload of the myopic `sparse(bool, VectorPtr<Index_>, const Options&) const` method with a placeholder for the second argument.
+     * This allows templated functions to easily switch between the myopic and oracular methods by replacing the second argument.
+     *
+     * @param row See `sparse(bool, VectorPtr<Index_>, const Options&) const` for details.
+     * @param not_oracle A placeholder for the oracle argument in `sparse(bool, std::shared_ptr<const Oracle<Index_> >, VectorPtr<Index_>, const Options&) const`.
+     * @param indices_ptr See `sparse(bool, VectorPtr<Index_>, const Options&) const` for details.
+     * @param opt See `sparse(bool, VectorPtr<Index_>, const Options&) const` for details.
+     *
+     * @return As described for `sparse(bool, VectorPtr<Index_>, const Options&) const`. 
+     */
+    std::unique_ptr<MyopicSparseExtractor<Value_, Index_> > sparse(
+        bool row,
+        [[maybe_unused]] std::nullptr_t not_oracle,
+        VectorPtr<Index_> indices_ptr,
+        const Options& opt
+    ) const {
+        return sparse(row, std::move(indices_ptr), opt);
+    }
 
     /**
      * @cond

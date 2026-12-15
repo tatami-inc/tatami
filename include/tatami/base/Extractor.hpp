@@ -3,6 +3,8 @@
 
 #include <vector>
 #include <type_traits>
+#include <cstddef>
+
 #include "SparseRange.hpp"
 #include "Options.hpp"
 

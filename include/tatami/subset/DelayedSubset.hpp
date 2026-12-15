@@ -3,7 +3,6 @@
 
 #include "utils.hpp"
 #include "../utils/Index_to_container.hpp"
-#include "../utils/make_Extractor.hpp"
 
 #include <algorithm>
 #include <memory>
@@ -72,7 +71,7 @@ public:
         const Matrix<Value_, Index_>& matrix,
         const SubsetStorage_& subset,
         const bool row,
-        MaybeOracle<oracle_, Index_> oracle,
+        OracleOrNullPtr<oracle_, Index_> oracle,
         const Options& opt
     ) {
         auto processed = format_dense_parallel_base<Index_>(subset, subset.size(), [&](const Index_ i) -> Index_ { return i; });
@@ -84,7 +83,7 @@ public:
         const Matrix<Value_, Index_>& matrix,
         const SubsetStorage_& subset,
         const bool row,
-        MaybeOracle<oracle_, Index_> oracle,
+        OracleOrNullPtr<oracle_, Index_> oracle,
         const Index_ block_start,
         const Index_ block_length,
         const Options& opt
@@ -98,7 +97,7 @@ public:
         const Matrix<Value_, Index_>& matrix,
         const SubsetStorage_& subset,
         const bool row,
-        MaybeOracle<oracle_, Index_> oracle,
+        OracleOrNullPtr<oracle_, Index_> oracle,
         VectorPtr<Index_> indices_ptr,
         const Options& opt
     ) {
@@ -112,11 +111,11 @@ private:
         const Matrix<Value_, Index_>& matrix,
         DenseParallelResults<Index_> processed,
         const bool row,
-        MaybeOracle<oracle_, Index_> oracle,
+        OracleOrNullPtr<oracle_, Index_> oracle,
         const Options& opt
     ) {
         resize_container_to_Index_size(my_holding_vbuffer, processed.collapsed.size()); // processed.collapsed.size() should fit in an Index_, so this cast is safe.
-        my_ext = make_Extractor<false, oracle_>(matrix, row, std::move(oracle), subset_utils::as_VectorPtr(std::move(processed.collapsed)), opt);
+        my_ext = matrix.dense(row, std::move(oracle), subset_utils::as_VectorPtr(std::move(processed.collapsed)), opt);
         my_reindex.swap(processed.reindex);
     }
 
@@ -223,7 +222,7 @@ public:
         const Matrix<Value_, Index_>& mat,
         const SubsetStorage_& subset,
         const bool row,
-        MaybeOracle<oracle_, Index_> oracle,
+        OracleOrNullPtr<oracle_, Index_> oracle,
         const Options& opt
     ) {
         auto processed = format_sparse_parallel_base<Index_>(subset, subset.size(), [](const Index_ i) -> Index_ { return i; });
@@ -235,7 +234,7 @@ public:
         const Matrix<Value_, Index_>& mat,
         const SubsetStorage_& subset,
         const bool row,
-        MaybeOracle<oracle_, Index_> oracle,
+        OracleOrNullPtr<oracle_, Index_> oracle,
         const Index_ block_start,
         const Index_ block_length,
         const Options& opt
@@ -249,7 +248,7 @@ public:
         const Matrix<Value_, Index_>& mat,
         const SubsetStorage_& subset,
         const bool row,
-        MaybeOracle<oracle_, Index_> oracle,
+        OracleOrNullPtr<oracle_, Index_> oracle,
         VectorPtr<Index_> indices_ptr,
         const Options& opt
     ) {
@@ -264,7 +263,7 @@ private:
         SparseParallelResults<Index_> processed,
         const Index_ extent,
         const bool row,
-        MaybeOracle<oracle_, Index_> oracle,
+        OracleOrNullPtr<oracle_, Index_> oracle,
         Options opt
     ) {
         const Index_ num_collapsed = processed.collapsed.size(); // number of unique subset indices should be no greater than the extent.
@@ -284,7 +283,7 @@ private:
             resize_container_to_Index_size(my_holding_ibuffer, num_collapsed);
         }
 
-        my_ext = make_Extractor<true, oracle_>(mat, row, std::move(oracle), subset_utils::as_VectorPtr(std::move(processed.collapsed)), opt);
+        my_ext = mat.sparse(row, std::move(oracle), subset_utils::as_VectorPtr(std::move(processed.collapsed)), opt);
         my_reindex = std::move(processed.reindex);
     }
 
@@ -525,7 +524,7 @@ private:
                 *my_matrix,
                 my_subset,
                 row,
-                false,
+                nullptr,
                 std::forward<Args_>(args)...
             );
         }
@@ -577,7 +576,7 @@ private:
                 *my_matrix,
                 my_subset,
                 row,
-                false,
+                nullptr,
                 std::forward<Args_>(args)...
             );
         }

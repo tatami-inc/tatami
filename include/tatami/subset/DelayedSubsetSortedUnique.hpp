@@ -6,7 +6,6 @@
 
 #include "../base/Matrix.hpp"
 #include "../utils/copy.hpp"
-#include "../utils/make_Extractor.hpp"
 #include "utils.hpp"
 
 /**
@@ -53,10 +52,10 @@ std::unique_ptr<DenseExtractor<oracle_, Value_, Index_> > create_parallel_dense(
     const Matrix<Value_, Index_>& matrix,
     const SubsetStorage_& subset, 
     const bool row, 
-    MaybeOracle<oracle_, Index_> oracle, 
+    OracleOrNullPtr<oracle_, Index_> oracle, 
     const Options& opt
 ) {
-    return make_Extractor<false, oracle_>(matrix, row, std::move(oracle), create<Index_>(subset), opt);
+    return matrix.dense(row, std::move(oracle), create<Index_>(subset), opt);
 }
 
 template<bool oracle_, typename Value_, typename Index_, class SubsetStorage_>
@@ -64,12 +63,12 @@ std::unique_ptr<DenseExtractor<oracle_, Value_, Index_> > create_parallel_dense(
     const Matrix<Value_, Index_>& matrix,
     const SubsetStorage_& subset,
     const bool row,
-    MaybeOracle<oracle_, Index_> oracle,
+    OracleOrNullPtr<oracle_, Index_> oracle,
     const Index_ block_start,
     const Index_ block_length,
     const Options& opt)
 {
-    return make_Extractor<false, oracle_>(matrix, row, std::move(oracle), create<Index_>(subset, block_start, block_length), opt);
+    return matrix.dense(row, std::move(oracle), create<Index_>(subset, block_start, block_length), opt);
 }
 
 template<bool oracle_, typename Value_, typename Index_, class SubsetStorage_>
@@ -77,11 +76,11 @@ std::unique_ptr<DenseExtractor<oracle_, Value_, Index_> > create_parallel_dense(
     const Matrix<Value_, Index_>& matrix,
     const SubsetStorage_& subset,
     const bool row,
-    MaybeOracle<oracle_, Index_> oracle,
+    OracleOrNullPtr<oracle_, Index_> oracle,
     VectorPtr<Index_> indices_ptr,
     const Options& opt) 
 {
-    return make_Extractor<false, oracle_>(matrix, row, std::move(oracle), create<Index_>(subset, indices_ptr), opt);
+    return matrix.dense(row, std::move(oracle), create<Index_>(subset, indices_ptr), opt);
 }
 
 template<bool oracle_, typename Value_, typename Index_>
@@ -93,10 +92,10 @@ public:
         const SubsetStorage_& subset,
         const std::vector<Index_>& remap,
         const bool row,
-        MaybeOracle<oracle_, Index_> oracle, 
+        OracleOrNullPtr<oracle_, Index_> oracle, 
         const Options& opt
     ) : 
-        my_ext(make_Extractor<true, oracle_>(matrix, row, std::move(oracle), create<Index_>(subset), opt)),
+        my_ext(matrix.sparse(row, std::move(oracle), create<Index_>(subset), opt)),
         my_remapping(remap)
     {}
 
@@ -106,12 +105,12 @@ public:
         const SubsetStorage_& subset,
         const std::vector<Index_>& remap,
         const bool row,
-        MaybeOracle<oracle_, Index_> oracle,
+        OracleOrNullPtr<oracle_, Index_> oracle,
         const Index_ block_start, 
         const Index_ block_length, 
         const Options& opt
     ) : 
-        my_ext(make_Extractor<true, oracle_>(matrix, row, std::move(oracle), create<Index_>(subset, block_start, block_length), opt)),
+        my_ext(matrix.sparse(row, std::move(oracle), create<Index_>(subset, block_start, block_length), opt)),
         my_remapping(remap)
     {}
 
@@ -121,11 +120,11 @@ public:
         const SubsetStorage_& subset,
         const std::vector<Index_>& remap,
         const bool row,
-        MaybeOracle<oracle_, Index_> oracle,
+        OracleOrNullPtr<oracle_, Index_> oracle,
         VectorPtr<Index_> indices_ptr,
         const Options& opt
     ) : 
-        my_ext(make_Extractor<true, oracle_>(matrix, row, std::move(oracle), create<Index_>(subset, indices_ptr), opt)),
+        my_ext(matrix.sparse(row, std::move(oracle), create<Index_>(subset, indices_ptr), opt)),
         my_remapping(remap)
     {}
 
@@ -266,7 +265,7 @@ private:
                 *my_matrix,
                 my_subset,
                 row,
-                false,
+                nullptr,
                 std::forward<Args_>(args)...
             );
         }
@@ -319,7 +318,7 @@ private:
                 my_subset, 
                 my_mapping_single,
                 row,
-                false,
+                nullptr,
                 std::forward<Args_>(args)...
             );
         }

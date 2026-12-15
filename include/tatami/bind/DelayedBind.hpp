@@ -2,7 +2,6 @@
 #define TATAMI_DELAYED_BIND_HPP
 
 #include "../base/Matrix.hpp"
-#include "../utils/make_Extractor.hpp"
 #include "../utils/PseudoOracularExtractor.hpp"
 #include "../utils/copy.hpp"
 #include "../utils/Index_to_container.hpp"
@@ -104,14 +103,14 @@ public:
         const CompressedMapping<Index_>&, // Ditto.
         const std::vector<std::shared_ptr<const Matrix<Value_, Index_> > >& matrices, 
         const bool row,
-        MaybeOracle<oracle_, Index_> oracle,
+        OracleOrNullPtr<oracle_, Index_> oracle,
         const Options& opt
     ) {
         my_exts.reserve(matrices.size());
         my_count.reserve(matrices.size());
         for (const auto& m : matrices) {
             my_count.emplace_back(row ? m->ncol() : m->nrow());
-            my_exts.emplace_back(make_Extractor<false, oracle_>(*m, row, oracle, opt));
+            my_exts.emplace_back(m->dense(row, oracle, opt));
         }
     }
 
@@ -120,7 +119,7 @@ public:
         const CompressedMapping<Index_>& mapping,
         const std::vector<std::shared_ptr<const Matrix<Value_, Index_> > >& matrices, 
         const bool row,
-        MaybeOracle<oracle_, Index_> oracle,
+        OracleOrNullPtr<oracle_, Index_> oracle,
         const Index_ block_start, 
         const Index_ block_length, 
         const Options& opt
@@ -134,7 +133,7 @@ public:
             block_length,
             [&](const Index_ i, const Index_ sub_block_start, const Index_ sub_block_length) -> void {
                 my_count.emplace_back(sub_block_length);
-                my_exts.emplace_back(make_Extractor<false, oracle_>(*matrices[i], row, oracle, sub_block_start, sub_block_length, opt));
+                my_exts.emplace_back(matrices[i]->dense(row, oracle, sub_block_start, sub_block_length, opt));
             }
         );
     }
@@ -144,7 +143,7 @@ public:
         const CompressedMapping<Index_>& mapping,
         const std::vector<std::shared_ptr<const Matrix<Value_, Index_> > >& matrices, 
         const bool row,
-        MaybeOracle<oracle_, Index_> oracle,
+        OracleOrNullPtr<oracle_, Index_> oracle,
         VectorPtr<Index_> indices_ptr,
         const Options& opt
     ) {
@@ -156,7 +155,7 @@ public:
             *indices_ptr,
             [&](const Index_ i, VectorPtr<Index_> sub_indices_ptr) -> void {
                 my_count.emplace_back(sub_indices_ptr->size());
-                my_exts.emplace_back(make_Extractor<false, oracle_>(*matrices[i], row, oracle, std::move(sub_indices_ptr), opt));
+                my_exts.emplace_back(matrices[i]->dense(row, oracle, std::move(sub_indices_ptr), opt));
             }
         );
     }
@@ -210,7 +209,7 @@ public:
         const CompressedMapping<Index_>&, // not actually used, just provided for consistency with the other constructors.
         const std::vector<std::shared_ptr<const Matrix<Value_, Index_> > >& matrices, 
         const bool row,
-        MaybeOracle<oracle_, Index_> oracle,
+        OracleOrNullPtr<oracle_, Index_> oracle,
         const Options& opt
     ) : 
         my_cumulative(cumulative),
@@ -219,7 +218,7 @@ public:
     {
         my_exts.reserve(matrices.size());
         for (const auto& m : matrices) {
-            my_exts.emplace_back(make_Extractor<true, oracle_>(*m, row, oracle, opt));
+            my_exts.emplace_back(m->sparse(row, oracle, opt));
         }
     }
 
@@ -263,7 +262,7 @@ public:
         const CompressedMapping<Index_>& mapping,
         const std::vector<std::shared_ptr<const Matrix<Value_, Index_> > >& matrices, 
         const bool row,
-        MaybeOracle<oracle_, Index_> oracle,
+        OracleOrNullPtr<oracle_, Index_> oracle,
         const Index_ block_start, 
         const Index_ block_length, 
         const Options& opt
@@ -279,7 +278,7 @@ public:
             block_start, 
             block_length,
             [&](const Index_ i, const Index_ sub_block_start, const Index_ sub_block_length) -> void {
-                my_exts.emplace_back(make_Extractor<true, oracle_>(*matrices[i], row, oracle, sub_block_start, sub_block_length, opt));
+                my_exts.emplace_back(matrices[i]->sparse(row, oracle, sub_block_start, sub_block_length, opt));
             }
         );
     }
@@ -324,7 +323,7 @@ public:
         const CompressedMapping<Index_>& mapping,
         const std::vector<std::shared_ptr<const Matrix<Value_, Index_> > >& matrices, 
         const bool row,
-        MaybeOracle<oracle_, Index_> oracle,
+        OracleOrNullPtr<oracle_, Index_> oracle,
         VectorPtr<Index_> indices_ptr,
         const Options& opt
     ) : 
@@ -340,7 +339,7 @@ public:
             *indices_ptr,
             [&](const Index_ i, VectorPtr<Index_> sub_indices_ptr) -> void {
                 my_which_matrix.emplace_back(i);
-                my_exts.emplace_back(make_Extractor<true, oracle_>(*matrices[i], row, oracle, std::move(sub_indices_ptr), opt));
+                my_exts.emplace_back(matrices[i]->sparse(row, oracle, std::move(sub_indices_ptr), opt));
             }
         );
     }
@@ -688,7 +687,7 @@ private:
     template<bool sparse_, bool oracle_>
     std::unique_ptr<Extractor<sparse_, oracle_, Value_, Index_> > create_parallel_block_extractor(
         const bool row,
-        MaybeOracle<oracle_, Index_> ora,
+        OracleOrNullPtr<oracle_, Index_> ora,
         const Index_ block_start,
         const Index_ block_length,
         const Options& opt
@@ -698,14 +697,14 @@ private:
             if (chosen == my_mapping[block_start + block_length - 1]) {
                 const auto offset = my_cumulative[chosen];
 
-                auto ext = make_Extractor<sparse_, oracle_>(
-                    *my_matrices[chosen],
-                    row,
-                    std::move(ora),
-                    static_cast<Index_>(block_start - offset),
-                    block_length,
-                    opt
-                );
+                auto ext = [&]{
+                    const Index_ adj_start = block_start - offset;
+                    if constexpr(sparse_) {
+                        return my_matrices[chosen]->sparse(row, std::move(ora), adj_start, block_length, opt);
+                    } else {
+                        return my_matrices[chosen]->dense(row, std::move(ora), adj_start, block_length, opt);
+                    }
+                }();
 
                 if constexpr(sparse_) {
                     if (offset && opt.sparse_extract_index) {
@@ -737,7 +736,7 @@ private:
     template<bool sparse_, bool oracle_>
     std::unique_ptr<Extractor<sparse_, oracle_, Value_, Index_> > create_parallel_index_extractor(
         const bool row,
-        MaybeOracle<oracle_, Index_> ora,
+        OracleOrNullPtr<oracle_, Index_> ora,
         VectorPtr<Index_> indices_ptr,
         const Options& opt
     ) const {
@@ -754,13 +753,13 @@ private:
                     }
                 }
 
-                auto ext = make_Extractor<sparse_, oracle_>(
-                    *my_matrices[chosen],
-                    row,
-                    std::move(ora),
-                    std::move(indices_ptr),
-                    opt
-                );
+                auto ext = [&]{
+                    if constexpr(sparse_) {
+                        return my_matrices[chosen]->sparse(row, std::move(ora), std::move(indices_ptr), opt);
+                    } else {
+                        return my_matrices[chosen]->dense(row, std::move(ora), std::move(indices_ptr), opt);
+                    }
+                }();
 
                 if constexpr(sparse_) {
                     if (offset && opt.sparse_extract_index) {
@@ -814,7 +813,7 @@ public:
                 my_mapping,
                 my_matrices,
                 row,
-                false,
+                nullptr,
                 opt
             );
         }
@@ -841,7 +840,7 @@ public:
             );
 
         } else {
-            return create_parallel_block_extractor<false, false>(row, false, block_start, block_length, opt);
+            return create_parallel_block_extractor<false, false>(row, nullptr, block_start, block_length, opt);
         }
     }
 
@@ -864,7 +863,7 @@ public:
             );
 
         } else {
-            return create_parallel_index_extractor<false, false>(row, false, std::move(indices_ptr), opt);
+            return create_parallel_index_extractor<false, false>(row, nullptr, std::move(indices_ptr), opt);
         }
     }
 
@@ -894,7 +893,7 @@ private:
                 my_mapping,
                 my_matrices,
                 row,
-                false,
+                nullptr,
                 opt
             );
         }
@@ -921,7 +920,7 @@ private:
             );
 
         } else {
-            return create_parallel_block_extractor<true, false>(row, false, block_start, block_length, opt);
+            return create_parallel_block_extractor<true, false>(row, nullptr, block_start, block_length, opt);
         }
     }
 
@@ -944,7 +943,7 @@ private:
             );
 
         } else {
-            return create_parallel_index_extractor<true, false>(row, false, std::move(indices_ptr), opt);
+            return create_parallel_index_extractor<true, false>(row, nullptr, std::move(indices_ptr), opt);
         }
     }
 

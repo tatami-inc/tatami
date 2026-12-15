@@ -4,7 +4,6 @@
 #include "utils.hpp"
 #include "../base/Matrix.hpp"
 #include "../utils/Index_to_container.hpp"
-#include "../utils/make_Extractor.hpp"
 
 #include <algorithm>
 #include <numeric>
@@ -67,7 +66,7 @@ public:
         const Matrix<Value_, Index_>& matrix,
         const SubsetStorage_& subset,
         const bool row,
-        MaybeOracle<oracle_, Index_> oracle, 
+        OracleOrNullPtr<oracle_, Index_> oracle, 
         const Options& opt
     ) {
         auto processed = format_dense_parallel<Index_>(subset, subset.size(), [&](const Index_ i) -> Index_ { return i; });
@@ -79,7 +78,7 @@ public:
         const Matrix<Value_, Index_>& matrix,
         const SubsetStorage_& subset,
         const bool row,
-        MaybeOracle<oracle_, Index_> oracle,
+        OracleOrNullPtr<oracle_, Index_> oracle,
         const Index_ block_start,
         const Index_ block_length,
         const Options& opt
@@ -93,7 +92,7 @@ public:
         const Matrix<Value_, Index_>& matrix,
         const SubsetStorage_& subset,
         const bool row,
-        MaybeOracle<oracle_, Index_> oracle,
+        OracleOrNullPtr<oracle_, Index_> oracle,
         VectorPtr<Index_> indices_ptr,
         const Options& opt
     ) {
@@ -108,11 +107,11 @@ private:
         DenseParallelResults<Index_> processed,
         const Index_ extent, 
         const bool row,
-        MaybeOracle<oracle_, Index_> oracle,
+        OracleOrNullPtr<oracle_, Index_> oracle,
         const Options& opt
     ) {
         my_shift = extent - processed.collapsed.size();
-        my_ext = make_Extractor<false, oracle_>(mat, row, std::move(oracle), subset_utils::as_VectorPtr(std::move(processed.collapsed)), opt);
+        my_ext = mat.dense(row, std::move(oracle), subset_utils::as_VectorPtr(std::move(processed.collapsed)), opt);
         my_expansion = std::move(processed.expansion);
     }
 
@@ -222,7 +221,7 @@ public:
         const SubsetStorage_& subset,
         const Index_ extent,
         const bool row,
-        MaybeOracle<oracle_, Index_> oracle,
+        OracleOrNullPtr<oracle_, Index_> oracle,
         Options opt,
         ToIndex_&& to_index
     ) {
@@ -237,7 +236,7 @@ public:
             resize_container_to_Index_size(my_holding_ibuffer, processed.collapsed.size()); // processed.collapsed.size() should fit in an Index_, hence the cast is safe.
         }
 
-        my_ext = make_Extractor<true, oracle_>(matrix, row, std::move(oracle), subset_utils::as_VectorPtr(std::move(processed.collapsed)), opt);
+        my_ext = matrix.sparse(row, std::move(oracle), subset_utils::as_VectorPtr(std::move(processed.collapsed)), opt);
         my_expansion = std::move(processed.expansion);
     }
 
@@ -307,7 +306,7 @@ public:
         const Matrix<Value_, Index_>& matrix,
         const SubsetStorage_& subset,
         const bool row,
-        MaybeOracle<oracle_, Index_> oracle,
+        OracleOrNullPtr<oracle_, Index_> oracle,
         const Options& opt
     ) :
         my_core(matrix, subset, subset.size(), row, std::move(oracle), opt, Helper())
@@ -335,7 +334,7 @@ public:
         const Matrix<Value_, Index_>& matrix,
         const SubsetStorage_& subset,
         const bool row,
-        MaybeOracle<oracle_, Index_> oracle,
+        OracleOrNullPtr<oracle_, Index_> oracle,
         const Index_ block_start,
         const Index_ block_length,
         const Options& opt
@@ -369,7 +368,7 @@ public:
         const Matrix<Value_, Index_>& matrix,
         const SubsetStorage_& subset,
         const bool row,
-        MaybeOracle<oracle_, Index_> oracle,
+        OracleOrNullPtr<oracle_, Index_> oracle,
         VectorPtr<Index_> indices_ptr,
         const Options& opt
     ) : 
@@ -523,7 +522,7 @@ private:
                 *my_matrix,
                 my_subset,
                 row,
-                false,
+                nullptr,
                 std::forward<Args_>(args)...
             );
         }
@@ -561,7 +560,7 @@ private:
     template<DimensionSelectionType selection_, bool oracle_, typename ... Args_>
     std::unique_ptr<SparseExtractor<oracle_, Value_, Index_> > populate_sparse(
         bool row,
-        MaybeOracle<oracle_, Index_> oracle,
+        OracleOrNullPtr<oracle_, Index_> oracle,
         Args_&& ... args
     ) const {
         if constexpr(selection_ == DimensionSelectionType::FULL) {
@@ -604,7 +603,7 @@ private:
                 std::forward<Args_>(args)...
             ); 
         } else {
-            return populate_sparse<selection_, false>(row, false, std::forward<Args_>(args)...);
+            return populate_sparse<selection_, false>(row, nullptr, std::forward<Args_>(args)...);
         }
     }
 

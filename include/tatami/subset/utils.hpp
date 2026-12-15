@@ -2,7 +2,6 @@
 #define TATAMI_DELAYED_SUBSET_UTILS_HPP
 
 #include "../base/Matrix.hpp"
-#include "../utils/make_Extractor.hpp"
 
 #include <vector>
 #include <algorithm>
@@ -42,7 +41,7 @@ public:
         Args_&& ... args
     ) : 
         my_subset(subset),
-        my_ext(make_Extractor<false, false>(matrix, row, false, std::forward<Args_>(args)...))
+        my_ext(matrix.dense(row, std::forward<Args_>(args)...))
     {}
 
     const Value_* fetch(const Index_ i, Value_* const buffer) {
@@ -65,7 +64,7 @@ public:
         Args_&& ... args
     ) : 
         my_subset(subset),
-        my_ext(make_Extractor<true, false>(matrix, row, false, std::forward<Args_>(args)...))
+        my_ext(matrix.sparse(row, std::forward<Args_>(args)...))
     {}
 
     SparseRange<Value_, Index_> fetch(const Index_ i, Value_* const value_buffer, Index_* const index_buffer) {
@@ -89,8 +88,7 @@ public:
         Args_&& ... args
     ) :
         my_ext(
-            make_Extractor<false, true>(
-                matrix,
+            matrix.dense(
                 row,
                 std::make_shared<SubsetOracle<Index_, SubsetStorage_> >(std::move(oracle), subset),
                 std::forward<Args_>(args)...
@@ -118,8 +116,7 @@ public:
         Args_&& ... args
     ) :
         my_ext(
-            make_Extractor<true, true>(
-                matrix,
+            matrix.sparse(
                 row,
                 std::make_shared<SubsetOracle<Index_, SubsetStorage_> >(std::move(oracle), subset),
                 std::forward<Args_>(args)...

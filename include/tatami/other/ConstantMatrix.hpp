@@ -3,7 +3,6 @@
 
 #include "../base/Matrix.hpp"
 #include "../dense/SparsifiedWrapper.hpp"
-#include "../utils/make_Extractor.hpp"
 
 #include <algorithm>
 
@@ -110,7 +109,7 @@ private:
     template<bool oracle_>
     std::unique_ptr<DenseExtractor<oracle_, Value_, Index_> > dense_internal(
         const bool row,
-        MaybeOracle<oracle_, Index_>,
+        OracleOrNullPtr<oracle_, Index_>,
         const Options&
     ) const {
         return std::make_unique<ConstantMatrix_internal::DenseFiller<oracle_, Value_, Index_> >(row ? my_ncol : my_nrow, my_value);
@@ -119,7 +118,7 @@ private:
     template<bool oracle_>
     std::unique_ptr<DenseExtractor<oracle_, Value_, Index_> > dense_internal(
         const bool,
-        MaybeOracle<oracle_, Index_>,
+        OracleOrNullPtr<oracle_, Index_>,
         [[maybe_unused]] const Index_ block_start,
         const Index_ block_length,
         const Options&
@@ -130,7 +129,7 @@ private:
     template<bool oracle_>
     std::unique_ptr<DenseExtractor<oracle_, Value_, Index_> > dense_internal(
         const bool,
-        MaybeOracle<oracle_, Index_>,
+        OracleOrNullPtr<oracle_, Index_>,
         VectorPtr<Index_> indices_ptr,
         const Options&
     ) const {
@@ -142,7 +141,7 @@ public:
         const bool row,
         const Options& opt
     ) const {
-        return dense_internal<false>(row, false, opt);
+        return dense_internal<false>(row, nullptr, opt);
     }
 
     std::unique_ptr<MyopicDenseExtractor<Value_, Index_> > dense(
@@ -151,7 +150,7 @@ public:
         const Index_ block_length,
         const Options& opt
     ) const {
-        return dense_internal<false>(row, false, block_start, block_length, opt);
+        return dense_internal<false>(row, nullptr, block_start, block_length, opt);
     }
 
     std::unique_ptr<MyopicDenseExtractor<Value_, Index_> > dense(
@@ -159,7 +158,7 @@ public:
         VectorPtr<Index_> indices_ptr,
         const Options& opt
     ) const {
-        return dense_internal<false>(row, false, std::move(indices_ptr), opt);
+        return dense_internal<false>(row, nullptr, std::move(indices_ptr), opt);
     }
 
     /**********************
@@ -200,7 +199,7 @@ private:
     template<bool oracle_>
     std::unique_ptr<SparseExtractor<oracle_, Value_, Index_> > sparse_internal(
         const bool row,
-        MaybeOracle<oracle_, Index_> oracle,
+        OracleOrNullPtr<oracle_, Index_> oracle,
         const Options& opt
     ) const {
         if (my_value == 0) {
@@ -217,7 +216,7 @@ private:
     template<bool oracle_>
     std::unique_ptr<SparseExtractor<oracle_, Value_, Index_> > sparse_internal(
         const bool row,
-        MaybeOracle<oracle_, Index_> oracle,
+        OracleOrNullPtr<oracle_, Index_> oracle,
         const Index_ block_start,
         const Index_ block_length,
         const Options& opt
@@ -237,7 +236,7 @@ private:
     template<bool oracle_>
     std::unique_ptr<SparseExtractor<oracle_, Value_, Index_> > sparse_internal(
         const bool,
-        MaybeOracle<oracle_, Index_>,
+        OracleOrNullPtr<oracle_, Index_>,
         VectorPtr<Index_> indices_ptr,
         const Options& opt
     ) const {
@@ -257,7 +256,7 @@ public:
         const bool row,
         const Options& opt
     ) const {
-        return sparse_internal<false>(row, false, opt);
+        return sparse_internal<false>(row, nullptr, opt);
     }
 
     std::unique_ptr<MyopicSparseExtractor<Value_, Index_> > sparse(
@@ -266,7 +265,7 @@ public:
         const Index_ block_length,
         const Options& opt
     ) const {
-        return sparse_internal<false>(row, false, block_start, block_length, opt);
+        return sparse_internal<false>(row, nullptr, block_start, block_length, opt);
     }
 
     std::unique_ptr<MyopicSparseExtractor<Value_, Index_> > sparse(
@@ -274,7 +273,7 @@ public:
         VectorPtr<Index_> indices_ptr,
         const Options& opt
     ) const {
-        return sparse_internal<false>(row, false, std::move(indices_ptr), opt);
+        return sparse_internal<false>(row, nullptr, std::move(indices_ptr), opt);
     }
 
     /**********************

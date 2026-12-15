@@ -157,9 +157,9 @@ TEST(DelayedUnaryIsometricOperation, DependsChecks) {
 
     { 
         // Check that the oracle is correctly used for both rows and columns.
-        tatami::DelayedIsometricOperation_internal::MaybeOracleDepends<true, UnaryMock<>, int> oracle1(optr, {}, true);
+        tatami::DelayedIsometricOperation_internal::OracleDependencyResolver<true, UnaryMock<>, int> oracle1(optr, {}, true);
         EXPECT_EQ(oracle1.get(0), 10);
-        tatami::DelayedIsometricOperation_internal::MaybeOracleDepends<true, UnaryMock<>, int> oracle2(optr, {}, false);
+        tatami::DelayedIsometricOperation_internal::OracleDependencyResolver<true, UnaryMock<>, int> oracle2(optr, {}, false);
         EXPECT_EQ(oracle2.get(0), 10);
 
         EXPECT_FALSE(tatami::DelayedIsometricOperation_internal::can_dense_expand(UnaryMock<>(), true));
@@ -170,9 +170,9 @@ TEST(DelayedUnaryIsometricOperation, DependsChecks) {
         // Check that the oracle is correctly used for rows only.
         {
             UnaryMock<> mock({false, true, false, false, false}); // zero-dependency for non-sparse operation.
-            tatami::DelayedIsometricOperation_internal::MaybeOracleDepends<true, UnaryMock<>, int> oracle1(optr, mock, true);
+            tatami::DelayedIsometricOperation_internal::OracleDependencyResolver<true, UnaryMock<>, int> oracle1(optr, mock, true);
             EXPECT_EQ(oracle1.get(0), 10);
-            tatami::DelayedIsometricOperation_internal::MaybeOracleDepends<true, UnaryMock<>, int> oracle2(optr, mock, false);
+            tatami::DelayedIsometricOperation_internal::OracleDependencyResolver<true, UnaryMock<>, int> oracle2(optr, mock, false);
             EXPECT_EQ(oracle2.get(0), 0);
 
             EXPECT_TRUE(tatami::DelayedIsometricOperation_internal::can_dense_expand(mock, true));
@@ -181,9 +181,9 @@ TEST(DelayedUnaryIsometricOperation, DependsChecks) {
 
         {
             UnaryMock<> mock({false, false, false, true, false}); // non-zero dependency.
-            tatami::DelayedIsometricOperation_internal::MaybeOracleDepends<true, UnaryMock<>, int> oracle1(optr, mock, true);
+            tatami::DelayedIsometricOperation_internal::OracleDependencyResolver<true, UnaryMock<>, int> oracle1(optr, mock, true);
             EXPECT_EQ(oracle1.get(0), 10);
-            tatami::DelayedIsometricOperation_internal::MaybeOracleDepends<true, UnaryMock<>, int> oracle2(optr, mock, false);
+            tatami::DelayedIsometricOperation_internal::OracleDependencyResolver<true, UnaryMock<>, int> oracle2(optr, mock, false);
             EXPECT_EQ(oracle2.get(0), 0);
 
             EXPECT_TRUE(tatami::DelayedIsometricOperation_internal::can_dense_expand(mock, true));
@@ -192,9 +192,9 @@ TEST(DelayedUnaryIsometricOperation, DependsChecks) {
 
         {
             UnaryMock<> mock({true, true, false, false, false}); // zero dependency ignored for sparse operations.
-            tatami::DelayedIsometricOperation_internal::MaybeOracleDepends<true, UnaryMock<>, int> oracle1(optr, mock, true);
+            tatami::DelayedIsometricOperation_internal::OracleDependencyResolver<true, UnaryMock<>, int> oracle1(optr, mock, true);
             EXPECT_EQ(oracle1.get(0), 0);
-            tatami::DelayedIsometricOperation_internal::MaybeOracleDepends<true, UnaryMock<>, int> oracle2(optr, mock, false);
+            tatami::DelayedIsometricOperation_internal::OracleDependencyResolver<true, UnaryMock<>, int> oracle2(optr, mock, false);
             EXPECT_EQ(oracle2.get(0), 0);
 
             EXPECT_TRUE(tatami::DelayedIsometricOperation_internal::can_dense_expand(mock, true));
@@ -206,9 +206,9 @@ TEST(DelayedUnaryIsometricOperation, DependsChecks) {
         // Check that the oracle is correctly used for columns only.
         {
             UnaryMock<> mock({false, false, true, false, false}); // zero-dependency for non-sparse operation.
-            tatami::DelayedIsometricOperation_internal::MaybeOracleDepends<true, UnaryMock<>, int> oracle1(optr, mock, true);
+            tatami::DelayedIsometricOperation_internal::OracleDependencyResolver<true, UnaryMock<>, int> oracle1(optr, mock, true);
             EXPECT_EQ(oracle1.get(0), 0);
-            tatami::DelayedIsometricOperation_internal::MaybeOracleDepends<true, UnaryMock<>, int> oracle2(optr, mock, false);
+            tatami::DelayedIsometricOperation_internal::OracleDependencyResolver<true, UnaryMock<>, int> oracle2(optr, mock, false);
             EXPECT_EQ(oracle2.get(0), 10);
 
             EXPECT_FALSE(tatami::DelayedIsometricOperation_internal::can_dense_expand(mock, true));
@@ -217,9 +217,9 @@ TEST(DelayedUnaryIsometricOperation, DependsChecks) {
 
         {
             UnaryMock<> mock({false, false, false, false, true}); // non-zero dependency.
-            tatami::DelayedIsometricOperation_internal::MaybeOracleDepends<true, UnaryMock<>, int> oracle1(optr, mock, true);
+            tatami::DelayedIsometricOperation_internal::OracleDependencyResolver<true, UnaryMock<>, int> oracle1(optr, mock, true);
             EXPECT_EQ(oracle1.get(0), 0);
-            tatami::DelayedIsometricOperation_internal::MaybeOracleDepends<true, UnaryMock<>, int> oracle2(optr, mock, false);
+            tatami::DelayedIsometricOperation_internal::OracleDependencyResolver<true, UnaryMock<>, int> oracle2(optr, mock, false);
             EXPECT_EQ(oracle2.get(0), 10);
 
             EXPECT_TRUE(tatami::DelayedIsometricOperation_internal::can_dense_expand(mock, true));
@@ -228,9 +228,9 @@ TEST(DelayedUnaryIsometricOperation, DependsChecks) {
 
         {
             UnaryMock<> mock({true, false, true, false, false}); // zero dependency ignored for sparse operations.
-            tatami::DelayedIsometricOperation_internal::MaybeOracleDepends<true, UnaryMock<>, int> oracle1(optr, mock, true);
+            tatami::DelayedIsometricOperation_internal::OracleDependencyResolver<true, UnaryMock<>, int> oracle1(optr, mock, true);
             EXPECT_EQ(oracle1.get(0), 0);
-            tatami::DelayedIsometricOperation_internal::MaybeOracleDepends<true, UnaryMock<>, int> oracle2(optr, mock, false);
+            tatami::DelayedIsometricOperation_internal::OracleDependencyResolver<true, UnaryMock<>, int> oracle2(optr, mock, false);
             EXPECT_EQ(oracle2.get(0), 0);
 
             EXPECT_TRUE(tatami::DelayedIsometricOperation_internal::can_dense_expand(mock, true));

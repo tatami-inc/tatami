@@ -97,12 +97,12 @@ FragmentedSparseContents<StoredValue_, StoredIndex_> retrieve_fragmented_sparse_
 
     if (matrix.is_sparse()) {
         parallelize([&](const int, const InputIndex_ start, const InputIndex_ length) -> void {
-            auto wrk = make_Extractor<true, true>(matrix, row, make_ConsecutiveOracle(start, length), Options());
+            auto wrk = matrix.sparse(row, make_ConsecutiveOracle(start, length), Options());
             auto buffer_v = create_container_of_Index_size<std::vector<InputValue_> >(secondary);
             auto buffer_i = create_container_of_Index_size<std::vector<InputIndex_> >(secondary);
 
             for (InputIndex_ p = start, pe = start + length; p < pe; ++p) {
-                const auto range = wrk->fetch(buffer_v.data(), buffer_i.data());
+                const auto range = wrk->next(buffer_v.data(), buffer_i.data());
                 auto& sv = store_v[p];
                 auto& si = store_i[p];
                 // We don't filter out structural non-zeros that have values of zero, for consistency with convert_to_compressed_sparse().
@@ -113,11 +113,11 @@ FragmentedSparseContents<StoredValue_, StoredIndex_> retrieve_fragmented_sparse_
 
     } else {
         parallelize([&](const int, const InputIndex_ start, const InputIndex_ length) -> void {
-            auto wrk = make_Extractor<false, true>(matrix, row, make_ConsecutiveOracle(start, length), Options());
+            auto wrk = matrix.dense(row, make_ConsecutiveOracle(start, length), Options());
             auto buffer_v = create_container_of_Index_size<std::vector<InputValue_> >(secondary);
 
             for (InputIndex_ p = start, pe = start + length; p < pe; ++p) {
-                const auto ptr = wrk->fetch(buffer_v.data());
+                const auto ptr = wrk->next(buffer_v.data());
                 auto& sv = store_v[p];
                 auto& si = store_i[p];
 
@@ -231,11 +231,11 @@ FragmentedSparseContents<StoredValue_, StoredIndex_> retrieve_fragmented_sparse_
                 if (is_sparse) {
                     Options opt;
                     opt.sparse_ordered_index = false;
-                    auto wrk = make_Extractor<true, true>(matrix, !row, make_ConsecutiveOracle(actual_start, actual_length), opt);
+                    auto wrk = matrix.sparse(!row, make_ConsecutiveOracle(actual_start, actual_length), opt);
                     auto buffer_v = create_container_of_Index_size<std::vector<InputValue_> >(primary);
                     auto buffer_i = create_container_of_Index_size<std::vector<InputIndex_> >(primary);
                     for (InputIndex_ x = 0; x < actual_length; ++x) {
-                        const auto range = wrk->fetch(buffer_v.data(), buffer_i.data());
+                        const auto range = wrk->next(buffer_v.data(), buffer_i.data());
                         for (InputIndex_ i = 0; i < range.number; ++i) {
                             const auto prim = range.index[i];
                             auto& pos = offsets[prim];
@@ -246,10 +246,10 @@ FragmentedSparseContents<StoredValue_, StoredIndex_> retrieve_fragmented_sparse_
                     }
 
                 } else {
-                    auto wrk = make_Extractor<false, true>(matrix, !row, make_ConsecutiveOracle(actual_start, actual_length), Options());
+                    auto wrk = matrix.dense(!row, make_ConsecutiveOracle(actual_start, actual_length), Options());
                     auto buffer_v = create_container_of_Index_size<std::vector<InputValue_> >(primary);
                     for (InputIndex_ x = 0; x < actual_length; ++x) {
-                        const auto ptr = wrk->fetch(buffer_v.data());
+                        const auto ptr = wrk->next(buffer_v.data());
                         for (InputIndex_ p = 0; p < primary; ++p) {
                             const auto val = ptr[p]; 
                             if (val != 0) {
@@ -270,11 +270,11 @@ FragmentedSparseContents<StoredValue_, StoredIndex_> retrieve_fragmented_sparse_
         if (is_sparse){ 
             Options opt;
             opt.sparse_ordered_index = false;
-            auto wrk = make_Extractor<true, true>(matrix, !row, make_ConsecutiveOracle<InputIndex_>(0, secondary), opt);
+            auto wrk = matrix.sparse(!row, make_ConsecutiveOracle<InputIndex_>(0, secondary), opt);
             auto buffer_v = create_container_of_Index_size<std::vector<InputValue_> >(primary);
             auto buffer_i = create_container_of_Index_size<std::vector<InputIndex_> >(primary);
             for (InputIndex_ s = 0; s < secondary; ++s) {
-                const auto range = wrk->fetch(buffer_v.data(), buffer_i.data());
+                const auto range = wrk->next(buffer_v.data(), buffer_i.data());
                 for (InputIndex_ i = 0; i < range.number; ++i) {
                     const auto prim = range.index[i];
                     auto& pos = offsets[prim];
@@ -285,10 +285,10 @@ FragmentedSparseContents<StoredValue_, StoredIndex_> retrieve_fragmented_sparse_
             }
 
         } else {
-            auto wrk = make_Extractor<false, true>(matrix, !row, make_ConsecutiveOracle<InputIndex_>(0, secondary), Options());
+            auto wrk = matrix.dense(!row, make_ConsecutiveOracle<InputIndex_>(0, secondary), Options());
             auto buffer_v = create_container_of_Index_size<std::vector<InputValue_> >(primary);
             for (InputIndex_ s = 0; s < secondary; ++s) {
-                const auto ptr = wrk->fetch(buffer_v.data());
+                const auto ptr = wrk->next(buffer_v.data());
                 for (InputIndex_ p = 0; p < primary; ++p) {
                     const auto val = ptr[p]; 
                     if (val != 0) {

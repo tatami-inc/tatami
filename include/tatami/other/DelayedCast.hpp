@@ -2,7 +2,6 @@
 #define TATAMI_DELAYED_CAST_HPP
 
 #include "../base/Matrix.hpp"
-#include "../utils/make_Extractor.hpp"
 #include "../utils/Index_to_container.hpp"
 
 #include <memory>
@@ -41,9 +40,9 @@ private:
 };
 
 template<bool oracle_, typename IndexIn_, typename IndexOut_>
-MaybeOracle<oracle_, IndexIn_> convert(MaybeOracle<oracle_, IndexOut_> oracle) {
+OracleOrNullPtr<oracle_, IndexIn_> convert(OracleOrNullPtr<oracle_, IndexOut_> oracle) {
     if constexpr(!oracle_) {
-        return false;
+        return nullptr;
     } else if constexpr(std::is_same<IndexIn_, IndexOut_>::value) {
         return oracle;
     } else {
@@ -65,12 +64,11 @@ class Dense final : public DenseExtractor<oracle_, ValueOut_, IndexOut_> {
 public:
     Dense(
         const Matrix<ValueIn_, IndexIn_>& matrix, 
-        const bool row, MaybeOracle<oracle_, IndexOut_> oracle, 
+        const bool row, OracleOrNullPtr<oracle_, IndexOut_> oracle, 
         const Options& opt
     ) {
         allocate(row ? matrix.ncol() : matrix.nrow());
-        my_ext = make_Extractor<false, oracle_>(
-            matrix,
+        my_ext = matrix.dense(
             row,
             convert<oracle_, IndexIn_, IndexOut_>(std::move(oracle)),
             opt
@@ -80,14 +78,13 @@ public:
     Dense(
         const Matrix<ValueIn_, IndexIn_>& matrix,
         const bool row,
-        MaybeOracle<oracle_, IndexOut_> oracle,
+        OracleOrNullPtr<oracle_, IndexOut_> oracle,
         const IndexOut_ block_start,
         const IndexOut_ block_length,
         const Options& opt
     ) {
         allocate(block_length);
-        my_ext = make_Extractor<false, oracle_>(
-            matrix,
+        my_ext = matrix.dense(
             row,
             convert<oracle_, IndexIn_, IndexOut_>(std::move(oracle)),
             static_cast<IndexIn_>(block_start),
@@ -99,13 +96,12 @@ public:
     Dense(
         const Matrix<ValueIn_, IndexIn_>& matrix,
         const bool row,
-        MaybeOracle<oracle_, IndexOut_> oracle,
+        OracleOrNullPtr<oracle_, IndexOut_> oracle,
         VectorPtr<IndexOut_> indices_ptr,
         const Options& opt
     ) {
         allocate(indices_ptr->size());
-        my_ext = make_Extractor<false, oracle_>(
-            matrix,
+        my_ext = matrix.dense(
             row,
             convert<oracle_, IndexIn_, IndexOut_>(std::move(oracle)),
             convert<IndexIn_>(std::move(indices_ptr)),
@@ -143,12 +139,11 @@ public:
     Sparse(
         const Matrix<ValueIn_, IndexIn_>& matrix,
         const bool row,
-        MaybeOracle<oracle_, IndexOut_> oracle,
+        OracleOrNullPtr<oracle_, IndexOut_> oracle,
         const Options& opt
     ) {
         allocate(row ? matrix.ncol() : matrix.nrow(), opt);
-        my_ext = make_Extractor<true, oracle_>(
-            matrix,
+        my_ext = matrix.sparse(
             row,
             convert<oracle_, IndexIn_, IndexOut_>(std::move(oracle)),
             opt
@@ -158,14 +153,13 @@ public:
     Sparse(
         const Matrix<ValueIn_, IndexIn_>& matrix,
         const bool row,
-        MaybeOracle<oracle_, IndexOut_> oracle,
+        OracleOrNullPtr<oracle_, IndexOut_> oracle,
         const IndexOut_ block_start,
         const IndexOut_ block_length,
         const Options& opt
     ) {
         allocate(block_length, opt);
-        my_ext = make_Extractor<true, oracle_>(
-            matrix,
+        my_ext = matrix.sparse(
             row,
             convert<oracle_, IndexIn_, IndexOut_>(std::move(oracle)),
             static_cast<IndexIn_>(block_start),
@@ -177,13 +171,12 @@ public:
     Sparse(
         const Matrix<ValueIn_, IndexIn_>& matrix,
         const bool row,
-        MaybeOracle<oracle_, IndexOut_> oracle,
+        OracleOrNullPtr<oracle_, IndexOut_> oracle,
         VectorPtr<IndexOut_> indices_ptr,
         const Options& opt
     ) {
         allocate(indices_ptr->size(), opt);
-        my_ext = make_Extractor<true, oracle_>(
-            matrix,
+        my_ext = matrix.sparse(
             row,
             convert<oracle_, IndexIn_, IndexOut_>(std::move(oracle)),
             convert<IndexIn_>(std::move(indices_ptr)),
@@ -322,7 +315,7 @@ public:
         const bool row,
         const Options& opt
     ) const {
-        return std::make_unique<DelayedCast_internal::Dense<false, ValueOut_, IndexOut_, ValueIn_, IndexIn_> >(*my_matrix, row, false, opt);
+        return std::make_unique<DelayedCast_internal::Dense<false, ValueOut_, IndexOut_, ValueIn_, IndexIn_> >(*my_matrix, row, nullptr, opt);
     }
 
     std::unique_ptr<MyopicDenseExtractor<ValueOut_, IndexOut_> > dense(
@@ -331,7 +324,7 @@ public:
         const IndexOut_ block_length,
         const Options& opt
     ) const {
-        return std::make_unique<DelayedCast_internal::Dense<false, ValueOut_, IndexOut_, ValueIn_, IndexIn_> >(*my_matrix, row, false, block_start, block_length, opt);
+        return std::make_unique<DelayedCast_internal::Dense<false, ValueOut_, IndexOut_, ValueIn_, IndexIn_> >(*my_matrix, row, nullptr, block_start, block_length, opt);
     }
 
     std::unique_ptr<MyopicDenseExtractor<ValueOut_, IndexOut_> > dense(
@@ -339,7 +332,7 @@ public:
         VectorPtr<IndexOut_> indices_my_matrix,
         const Options& opt
     ) const {
-        return std::make_unique<DelayedCast_internal::Dense<false, ValueOut_, IndexOut_, ValueIn_, IndexIn_> >(*my_matrix, row, false, std::move(indices_my_matrix), opt);
+        return std::make_unique<DelayedCast_internal::Dense<false, ValueOut_, IndexOut_, ValueIn_, IndexIn_> >(*my_matrix, row, nullptr, std::move(indices_my_matrix), opt);
     }
 
     /*********************
@@ -350,7 +343,7 @@ public:
         const bool row,
         const Options& opt
     ) const {
-        return std::make_unique<DelayedCast_internal::Sparse<false, ValueOut_, IndexOut_, ValueIn_, IndexIn_> >(*my_matrix, row, false, opt);
+        return std::make_unique<DelayedCast_internal::Sparse<false, ValueOut_, IndexOut_, ValueIn_, IndexIn_> >(*my_matrix, row, nullptr, opt);
     }
 
     std::unique_ptr<MyopicSparseExtractor<ValueOut_, IndexOut_> > sparse(
@@ -359,7 +352,7 @@ public:
         const IndexOut_ block_length,
         const Options& opt
     ) const {
-        return std::make_unique<DelayedCast_internal::Sparse<false, ValueOut_, IndexOut_, ValueIn_, IndexIn_> >(*my_matrix, row, false, block_start, block_length, opt);
+        return std::make_unique<DelayedCast_internal::Sparse<false, ValueOut_, IndexOut_, ValueIn_, IndexIn_> >(*my_matrix, row, nullptr, block_start, block_length, opt);
     }
 
     std::unique_ptr<MyopicSparseExtractor<ValueOut_, IndexOut_> > sparse(
@@ -367,7 +360,7 @@ public:
         VectorPtr<IndexOut_> indices_my_matrix,
         const Options& opt
     ) const {
-        return std::make_unique<DelayedCast_internal::Sparse<false, ValueOut_, IndexOut_, ValueIn_, IndexIn_> >(*my_matrix, row, false, std::move(indices_my_matrix), opt);
+        return std::make_unique<DelayedCast_internal::Sparse<false, ValueOut_, IndexOut_, ValueIn_, IndexIn_> >(*my_matrix, row, nullptr, std::move(indices_my_matrix), opt);
     }
 
     /**********************

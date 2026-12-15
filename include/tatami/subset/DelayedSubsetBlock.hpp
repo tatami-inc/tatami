@@ -2,7 +2,6 @@
 #define TATAMI_DELAYED_SUBSET_BLOCK
 
 #include "../base/Matrix.hpp"
-#include "../utils/make_Extractor.hpp"
 
 #include <vector>
 #include <algorithm>
@@ -30,10 +29,10 @@ auto create_along_dense_extractor(
     const Index_ subset_start,
     const Index_ subset_length,
     const bool row,
-    MaybeOracle<oracle_, Index_> oracle,
+    OracleOrNullPtr<oracle_, Index_> oracle,
     const Options& opt
 ) {
-    return make_Extractor<false, oracle_>(matrix, row, std::move(oracle), subset_start, subset_length, opt);
+    return matrix.dense(row, std::move(oracle), subset_start, subset_length, opt);
 }
 
 template<bool oracle_, typename Value_, typename Index_>
@@ -42,12 +41,12 @@ auto create_along_dense_extractor(
     const Index_ subset_start,
     const Index_ /* for consistency */,
     const bool row,
-    MaybeOracle<oracle_, Index_> oracle,
+    OracleOrNullPtr<oracle_, Index_> oracle,
     const Index_ block_start,
     const Index_ block_length,
     const Options& opt
 ) {
-    return make_Extractor<false, oracle_>(matrix, row, std::move(oracle), subset_start + block_start, block_length, opt);
+    return matrix.dense(row, std::move(oracle), subset_start + block_start, block_length, opt);
 }
 
 template<typename Index_>
@@ -67,12 +66,12 @@ auto create_along_dense_extractor(
     const Index_ subset_start,
     const Index_ /* for consistency */,
     const bool row,
-    MaybeOracle<oracle_, Index_> oracle,
+    OracleOrNullPtr<oracle_, Index_> oracle,
     VectorPtr<Index_> indices_ptr,
     const Options& opt
 ) {
     bump_indices(indices_ptr, subset_start); 
-    return make_Extractor<false, oracle_>(matrix, row, std::move(oracle), std::move(indices_ptr), opt);
+    return matrix.dense(row, std::move(oracle), std::move(indices_ptr), opt);
 }
 
 template<bool oracle_, typename Value_, typename Index_>
@@ -103,10 +102,10 @@ std::unique_ptr<SparseExtractor<oracle_, Value_, Index_> > create_along_sparse_e
     const Index_ subset_start,
     const Index_ subset_length,
     const bool row,
-    MaybeOracle<oracle_, Index_> oracle,
+    OracleOrNullPtr<oracle_, Index_> oracle,
     const Options& opt
 ) {
-    auto ext = make_Extractor<true, oracle_>(matrix, row, std::move(oracle), subset_start, subset_length, opt);
+    auto ext = matrix.sparse(row, std::move(oracle), subset_start, subset_length, opt);
     if (subset_start && opt.sparse_extract_index) {
         return std::make_unique<AdjustSparseIndices<oracle_, Value_, Index_> >(std::move(ext), subset_start);
     } else {
@@ -120,12 +119,12 @@ std::unique_ptr<SparseExtractor<oracle_, Value_, Index_> > create_along_sparse_e
     const Index_ subset_start,
     const Index_ /* for consistency */,
     const bool row,
-    MaybeOracle<oracle_, Index_> oracle,
+    OracleOrNullPtr<oracle_, Index_> oracle,
     const Index_ block_start,
     const Index_ block_length,
     const Options& opt
 ) {
-    auto ext = make_Extractor<true, oracle_>(matrix, row, std::move(oracle), subset_start + block_start, block_length, opt);
+    auto ext = matrix.sparse(row, std::move(oracle), subset_start + block_start, block_length, opt);
     if (subset_start && opt.sparse_extract_index) {
         return std::make_unique<AdjustSparseIndices<oracle_, Value_, Index_> >(std::move(ext), subset_start);
     } else {
@@ -139,12 +138,12 @@ std::unique_ptr<SparseExtractor<oracle_, Value_, Index_> > create_along_sparse_e
     const Index_ subset_start,
     const Index_ /* for consistency */,
     const bool row,
-    MaybeOracle<oracle_, Index_> oracle,
+    OracleOrNullPtr<oracle_, Index_> oracle,
     VectorPtr<Index_> indices_ptr, 
     const Options& opt
 ) {
     bump_indices(indices_ptr, subset_start); 
-    auto ext = make_Extractor<true, oracle_>(matrix, row, std::move(oracle), std::move(indices_ptr), opt);
+    auto ext = matrix.sparse(row, std::move(oracle), std::move(indices_ptr), opt);
     if (subset_start && opt.sparse_extract_index) {
         return std::make_unique<AdjustSparseIndices<oracle_, Value_, Index_> >(std::move(ext), subset_start);
     } else {
@@ -184,7 +183,7 @@ public:
         const Matrix<Value_, Index_>& matrix,
         const Index_ subset_start,
         const bool row,
-        MaybeOracle<oracle_, Index_> oracle,
+        OracleOrNullPtr<oracle_, Index_> oracle,
         Args_&& ... args
     ) :
         my_shift(subset_start)
@@ -192,7 +191,7 @@ public:
         if constexpr(oracle_) {
             oracle.reset(new SubsetOracle(std::move(oracle), my_shift));
         } 
-        my_ext = make_Extractor<false, oracle_>(matrix, row, std::move(oracle), std::forward<Args_>(args)...);
+        my_ext = matrix.dense(row, std::move(oracle), std::forward<Args_>(args)...);
     }
 
     const Value_* fetch(const Index_ i, Value_* const buffer) {
@@ -212,7 +211,7 @@ public:
         const Matrix<Value_, Index_>& matrix,
         const Index_ subset_start,
         const bool row,
-        MaybeOracle<oracle_, Index_> oracle,
+        OracleOrNullPtr<oracle_, Index_> oracle,
         Args_&& ... args
     ) :
         my_shift(subset_start)
@@ -220,7 +219,7 @@ public:
         if constexpr(oracle_) {
             oracle.reset(new SubsetOracle(std::move(oracle), my_shift));
         }
-        my_ext = make_Extractor<true, oracle_>(matrix, row, std::move(oracle), std::forward<Args_>(args)...);
+        my_ext = matrix.sparse(row, std::move(oracle), std::forward<Args_>(args)...);
     }
 
     SparseRange<Value_, Index_> fetch(const Index_ i, Value_* const value_buffer, Index_* const index_buffer) {
@@ -351,7 +350,7 @@ public:
         const bool row,
         const Options& opt
     ) const {
-        return dense_internal<false>(row, false, opt);
+        return dense_internal<false>(row, nullptr, opt);
     }
 
     std::unique_ptr<MyopicDenseExtractor<Value_, Index_> > dense(
@@ -360,7 +359,7 @@ public:
         const Index_ block_length,
         const Options& opt
     ) const {
-        return dense_internal<false>(row, false, block_start, block_length, opt);
+        return dense_internal<false>(row, nullptr, block_start, block_length, opt);
     }
 
     std::unique_ptr<MyopicDenseExtractor<Value_, Index_> > dense(
@@ -368,7 +367,7 @@ public:
         VectorPtr<Index_> indices_ptr,
         const Options& opt
     ) const {
-        return dense_internal<false>(row, false, std::move(indices_ptr), opt);
+        return dense_internal<false>(row, nullptr, std::move(indices_ptr), opt);
     }
 
     /*************************
@@ -403,7 +402,7 @@ public:
         const bool row,
         const Options& opt
     ) const {
-        return sparse_internal<false>(row, false, opt);
+        return sparse_internal<false>(row, nullptr, opt);
     }
 
     std::unique_ptr<MyopicSparseExtractor<Value_, Index_> > sparse(
@@ -412,7 +411,7 @@ public:
         const Index_ block_length,
         const Options& opt
     ) const {
-        return sparse_internal<false>(row, false, block_start, block_length, opt);
+        return sparse_internal<false>(row, nullptr, block_start, block_length, opt);
     }
 
     std::unique_ptr<MyopicSparseExtractor<Value_, Index_> > sparse(
@@ -420,7 +419,7 @@ public:
         VectorPtr<Index_> indices_ptr,
         const Options& opt
     ) const {
-        return sparse_internal<false>(row, false, std::move(indices_ptr), opt);
+        return sparse_internal<false>(row, nullptr, std::move(indices_ptr), opt);
     }
 
     /**************************

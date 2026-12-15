@@ -4,7 +4,7 @@
 #include <type_traits>
 #include <cstddef>
 
-#include "../utils/make_Extractor.hpp"
+#include "../base/Matrix.hpp"
 
 namespace tatami {
 
@@ -12,9 +12,9 @@ namespace DelayedIsometricOperation_internal {
 
 // Check if the oracle requires the row or column ID.
 template<bool oracle_, class Operation_, typename Index_>
-class MaybeOracleDepends {
+class OracleDependencyResolver {
 public:
-    MaybeOracleDepends(const MaybeOracle<oracle_, Index_>& oracle, const Operation_& op, const bool row) {
+    OracleDependencyResolver(const OracleOrNullPtr<oracle_, Index_>& oracle, const Operation_& op, const bool row) {
         if constexpr(oracle_) {
             if ([&]{
                 // Only storing if the oracle if we need the row/column index
@@ -50,7 +50,7 @@ public:
     }
 
 private:
-    MaybeOracle<oracle_, Index_> my_oracle;
+    OracleOrNullPtr<oracle_, Index_> my_oracle;
     typename std::conditional<oracle_, PredictionIndex, bool>::type my_used = 0;
 };
 

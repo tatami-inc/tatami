@@ -53,6 +53,16 @@ public:
     virtual Index_ get(PredictionIndex i) const = 0;
 };
 
+/**
+ * @tparam oracle_ Whether an oracle is in use.
+ * @tparam Index_ Integer type of the row/column indices.
+ *
+ * Resolves to a shared pointer to a `const Oracle<Index_>` if `oracle_ = true`, otherwise a `std::nullptr_t`.
+ * This is intended for templated functions to easily switch between myopic and oracular overloads of `Matrix::dense()` or `Matrix::sparse()`.
+ */
+template<bool oracle_, typename Index_>
+using OracleOrNullPtr = typename std::conditional<oracle_, std::shared_ptr<const Oracle<Index_> >, std::nullptr_t>::type;
+
 }
 
 #endif
