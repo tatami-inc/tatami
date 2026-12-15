@@ -118,13 +118,17 @@ $(function(){ initResizable(false); });
 <div class="line"><a id="l00054" name="l00054"></a><span class="lineno">   54</span>};</div>
 </div>
 <div class="line"><a id="l00055" name="l00055"></a><span class="lineno">   55</span> </div>
-<div class="line"><a id="l00056" name="l00056"></a><span class="lineno">   56</span>}</div>
-<div class="line"><a id="l00057" name="l00057"></a><span class="lineno">   57</span> </div>
-<div class="line"><a id="l00058" name="l00058"></a><span class="lineno">   58</span><span class="preprocessor">#endif</span></div>
+<div class="line"><a id="l00063" name="l00063"></a><span class="lineno">   63</span><span class="keyword">template</span>&lt;<span class="keywordtype">bool</span> oracle_, <span class="keyword">typename</span> Index_&gt;</div>
+<div class="line"><a id="l00064" name="l00064"></a><span class="lineno"><a class="line" href="namespacetatami.html#a89f2278e19298e6a915e66f9ce93cbca">   64</a></span><span class="keyword">using </span><a class="code hl_typedef" href="namespacetatami.html#a89f2278e19298e6a915e66f9ce93cbca">OracleOrNullPtr</a> = <span class="keyword">typename</span> std::conditional&lt;oracle_, std::shared_ptr&lt;const Oracle&lt;Index_&gt; &gt;, std::nullptr_t&gt;::type;</div>
+<div class="line"><a id="l00065" name="l00065"></a><span class="lineno">   65</span> </div>
+<div class="line"><a id="l00066" name="l00066"></a><span class="lineno">   66</span>}</div>
+<div class="line"><a id="l00067" name="l00067"></a><span class="lineno">   67</span> </div>
+<div class="line"><a id="l00068" name="l00068"></a><span class="lineno">   68</span><span class="preprocessor">#endif</span></div>
 <div class="ttc" id="aclasstatami_1_1Oracle_html"><div class="ttname"><a href="classtatami_1_1Oracle.html">tatami::Oracle</a></div><div class="ttdoc">Predict future access requests on the target dimension.</div><div class="ttdef"><b>Definition</b> Oracle.hpp:29</div></div>
 <div class="ttc" id="aclasstatami_1_1Oracle_html_a397e9ad5b752258565f33d993129959e"><div class="ttname"><a href="classtatami_1_1Oracle.html#a397e9ad5b752258565f33d993129959e">tatami::Oracle::get</a></div><div class="ttdeci">virtual Index_ get(PredictionIndex i) const =0</div></div>
 <div class="ttc" id="aclasstatami_1_1Oracle_html_a3f651cfb834be796989f052ed2822a51"><div class="ttname"><a href="classtatami_1_1Oracle.html#a3f651cfb834be796989f052ed2822a51">tatami::Oracle::total</a></div><div class="ttdeci">virtual PredictionIndex total() const =0</div></div>
-<div class="ttc" id="anamespacetatami_html"><div class="ttname"><a href="namespacetatami.html">tatami</a></div><div class="ttdoc">Flexible representations for matrix data.</div><div class="ttdef"><b>Definition</b> Extractor.hpp:15</div></div>
+<div class="ttc" id="anamespacetatami_html"><div class="ttname"><a href="namespacetatami.html">tatami</a></div><div class="ttdoc">Flexible representations for matrix data.</div><div class="ttdef"><b>Definition</b> Extractor.hpp:17</div></div>
+<div class="ttc" id="anamespacetatami_html_a89f2278e19298e6a915e66f9ce93cbca"><div class="ttname"><a href="namespacetatami.html#a89f2278e19298e6a915e66f9ce93cbca">tatami::OracleOrNullPtr</a></div><div class="ttdeci">typename std::conditional&lt; oracle_, std::shared_ptr&lt; const Oracle&lt; Index_ &gt; &gt;, std::nullptr_t &gt;::type OracleOrNullPtr</div><div class="ttdef"><b>Definition</b> Oracle.hpp:64</div></div>
 <div class="ttc" id="anamespacetatami_html_acdedcc902be98f3bd38f3507b906971c"><div class="ttname"><a href="namespacetatami.html#acdedcc902be98f3bd38f3507b906971c">tatami::PredictionIndex</a></div><div class="ttdeci">std::size_t PredictionIndex</div><div class="ttdef"><b>Definition</b> Oracle.hpp:18</div></div>
 </div><!-- fragment --></div><!-- contents -->
 <!-- start footer part -->

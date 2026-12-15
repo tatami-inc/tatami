@@ -398,6 +398,9 @@ Typedefs</h2></td></tr>
 <tr class="separator:ae0438743ada096f37f307404851849ff"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:acdedcc902be98f3bd38f3507b906971c" id="r_acdedcc902be98f3bd38f3507b906971c"><td class="memItemLeft" align="right" valign="top">typedef std::size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acdedcc902be98f3bd38f3507b906971c">PredictionIndex</a></td></tr>
 <tr class="separator:acdedcc902be98f3bd38f3507b906971c"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a89f2278e19298e6a915e66f9ce93cbca" id="r_a89f2278e19298e6a915e66f9ce93cbca"><td class="memTemplParams" colspan="2">template&lt;bool oracle_, typename Index_ &gt; </td></tr>
+<tr class="memitem:a89f2278e19298e6a915e66f9ce93cbca"><td class="memTemplItemLeft" align="right" valign="top">using&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="#a89f2278e19298e6a915e66f9ce93cbca">OracleOrNullPtr</a> = typename std::conditional&lt;oracle_, std::shared_ptr&lt;const <a class="el" href="classtatami_1_1Oracle.html">Oracle</a>&lt;Index_&gt; &gt;, std::nullptr_t&gt;::type</td></tr>
+<tr class="separator:a89f2278e19298e6a915e66f9ce93cbca"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a57425b6548448b71576c04f16f4dc38d" id="r_a57425b6548448b71576c04f16f4dc38d"><td class="memTemplParams" colspan="2">template&lt;typename OutputValue_  = double, typename InputValue_  = double, typename Index_  = int&gt; </td></tr>
 <tr class="memitem:a57425b6548448b71576c04f16f4dc38d"><td class="memTemplItemLeft" align="right" valign="top">using&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="#a57425b6548448b71576c04f16f4dc38d">DelayedBinaryIsometricAddHelper</a> = <a class="el" href="classtatami_1_1DelayedBinaryIsometricArithmeticHelper.html">DelayedBinaryIsometricArithmeticHelper</a>&lt;ArithmeticOperation::ADD, OutputValue_, InputValue_, Index_&gt;</td></tr>
 <tr class="separator:a57425b6548448b71576c04f16f4dc38d"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -614,9 +617,6 @@ Typedefs</h2></td></tr>
 <tr class="memitem:add55c44e96392e7c562ac87fce83f11d" id="r_add55c44e96392e7c562ac87fce83f11d"><td class="memTemplParams" colspan="2">template&lt;bool pass_, typename OutputValue_ , typename InputValue_ , typename Index_ &gt; </td></tr>
 <tr class="memitem:add55c44e96392e7c562ac87fce83f11d"><td class="memTemplItemLeft" align="right" valign="top">using&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="#add55c44e96392e7c562ac87fce83f11d">DelayedUnaryIsometricSubstituteIsfiniteHelper</a> = <a class="el" href="classtatami_1_1DelayedUnaryIsometricSpecialSubstituteHelper.html">DelayedUnaryIsometricSpecialSubstituteHelper</a>&lt;SpecialCompareOperation::ISFINITE, pass_, OutputValue_, InputValue_, Index_&gt;</td></tr>
 <tr class="separator:add55c44e96392e7c562ac87fce83f11d"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a812af1bfb04773bf28da8549c3e6e5ee" id="r_a812af1bfb04773bf28da8549c3e6e5ee"><td class="memTemplParams" colspan="2">template&lt;bool oracle_, typename Index_ &gt; </td></tr>
-<tr class="memitem:a812af1bfb04773bf28da8549c3e6e5ee"><td class="memTemplItemLeft" align="right" valign="top">using&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="#a812af1bfb04773bf28da8549c3e6e5ee">MaybeOracle</a> = typename std::conditional&lt;oracle_, std::shared_ptr&lt;const <a class="el" href="classtatami_1_1Oracle.html">Oracle</a>&lt;Index_&gt; &gt;, bool&gt;::type</td></tr>
-<tr class="separator:a812af1bfb04773bf28da8549c3e6e5ee"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="enum-members" name="enum-members"></a>
 Enumerations</h2></td></tr>
@@ -710,15 +710,6 @@ Functions</h2></td></tr>
 <tr class="memitem:a61b43d2b751c7fcca6815f3be929d4d3" id="r_a61b43d2b751c7fcca6815f3be929d4d3"><td class="memTemplParams" colspan="2">template&lt;typename Container_ , typename Index_ , typename ... Args_&gt; </td></tr>
 <tr class="memitem:a61b43d2b751c7fcca6815f3be929d4d3"><td class="memTemplItemLeft" align="right" valign="top">void&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="#a61b43d2b751c7fcca6815f3be929d4d3">resize_container_to_Index_size</a> (Container_ &amp;container, const Index_ x, Args_ &amp;&amp;... args)</td></tr>
 <tr class="separator:a61b43d2b751c7fcca6815f3be929d4d3"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:aafaa3018899e59eeb0172091a53cee87" id="r_aafaa3018899e59eeb0172091a53cee87"><td class="memTemplParams" colspan="2">template&lt;bool sparse_, bool oracle_, typename Value_ , typename Index_ &gt; </td></tr>
-<tr class="memitem:aafaa3018899e59eeb0172091a53cee87"><td class="memTemplItemLeft" align="right" valign="top">std::unique_ptr&lt; <a class="el" href="#a61e307f87e00e2cae106359a1ec0c2ef">Extractor</a>&lt; sparse_, oracle_, Value_, Index_ &gt; &gt;&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="#aafaa3018899e59eeb0172091a53cee87">make_Extractor</a> (const <a class="el" href="classtatami_1_1Matrix.html">Matrix</a>&lt; Value_, Index_ &gt; &amp;matrix, const bool row, <a class="el" href="#a812af1bfb04773bf28da8549c3e6e5ee">MaybeOracle</a>&lt; oracle_, Index_ &gt; oracle, const <a class="el" href="structtatami_1_1Options.html">tatami::Options</a> &amp;opt)</td></tr>
-<tr class="separator:aafaa3018899e59eeb0172091a53cee87"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a6448d6d49a0ecd620fc3f7a153534df9" id="r_a6448d6d49a0ecd620fc3f7a153534df9"><td class="memTemplParams" colspan="2">template&lt;bool sparse_, bool oracle_, typename Value_ , typename Index_ &gt; </td></tr>
-<tr class="memitem:a6448d6d49a0ecd620fc3f7a153534df9"><td class="memTemplItemLeft" align="right" valign="top">std::unique_ptr&lt; <a class="el" href="#a61e307f87e00e2cae106359a1ec0c2ef">Extractor</a>&lt; sparse_, oracle_, Value_, Index_ &gt; &gt;&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="#a6448d6d49a0ecd620fc3f7a153534df9">make_Extractor</a> (const <a class="el" href="classtatami_1_1Matrix.html">Matrix</a>&lt; Value_, Index_ &gt; &amp;matrix, const bool row, <a class="el" href="#a812af1bfb04773bf28da8549c3e6e5ee">MaybeOracle</a>&lt; oracle_, Index_ &gt; oracle, Index_ block_start, Index_ block_length, const <a class="el" href="structtatami_1_1Options.html">tatami::Options</a> &amp;opt)</td></tr>
-<tr class="separator:a6448d6d49a0ecd620fc3f7a153534df9"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a954ab2a00530d9481ff994b9e1b2693b" id="r_a954ab2a00530d9481ff994b9e1b2693b"><td class="memTemplParams" colspan="2">template&lt;bool sparse_, bool oracle_, typename Value_ , typename Index_ &gt; </td></tr>
-<tr class="memitem:a954ab2a00530d9481ff994b9e1b2693b"><td class="memTemplItemLeft" align="right" valign="top">std::unique_ptr&lt; <a class="el" href="#a61e307f87e00e2cae106359a1ec0c2ef">Extractor</a>&lt; sparse_, oracle_, Value_, Index_ &gt; &gt;&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="#a954ab2a00530d9481ff994b9e1b2693b">make_Extractor</a> (const <a class="el" href="classtatami_1_1Matrix.html">Matrix</a>&lt; Value_, Index_ &gt; &amp;matrix, const bool row, <a class="el" href="#a812af1bfb04773bf28da8549c3e6e5ee">MaybeOracle</a>&lt; oracle_, Index_ &gt; oracle, <a class="el" href="#a1a9c70ebcfa94bba3fea89202868f22f">VectorPtr</a>&lt; Index_ &gt; indices_ptr, const <a class="el" href="structtatami_1_1Options.html">tatami::Options</a> &amp;opt)</td></tr>
-<tr class="separator:a954ab2a00530d9481ff994b9e1b2693b"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ab9e7fdfd4739ec2d8deb39642e70575c" id="r_ab9e7fdfd4739ec2d8deb39642e70575c"><td class="memTemplParams" colspan="2">template&lt;typename Value_ , typename Index_ &gt; </td></tr>
 <tr class="memitem:ab9e7fdfd4739ec2d8deb39642e70575c"><td class="memTemplItemLeft" align="right" valign="top"><a class="el" href="classtatami_1_1MyopicDenseWrapper.html">MyopicDenseWrapper</a>&lt; Value_, Index_ &gt;&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="#ab9e7fdfd4739ec2d8deb39642e70575c">make_DenseWrapper</a> (const <a class="el" href="classtatami_1_1Matrix.html">Matrix</a>&lt; Value_, Index_ &gt; &amp;matrix, bool row, const <a class="el" href="structtatami_1_1Options.html">Options</a> &amp;opt)</td></tr>
 <tr class="separator:ab9e7fdfd4739ec2d8deb39642e70575c"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -888,6 +879,30 @@ template&lt;typename Index_ &gt; </div>
       </table>
 </div><div class="memdoc">
 <p>Unsigned integer type for the prediction index. This is used to obtain the <code>i</code>-th prediction from the <code><a class="el" href="classtatami_1_1Oracle.html" title="Predict future access requests on the target dimension.">Oracle</a></code>. </p>
+
+</div>
+</div>
+<a id="a89f2278e19298e6a915e66f9ce93cbca" name="a89f2278e19298e6a915e66f9ce93cbca"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a89f2278e19298e6a915e66f9ce93cbca">&#9670;&#160;</a></span>OracleOrNullPtr</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;bool oracle_, typename Index_ &gt; </div>
+      <table class="memname">
+        <tr>
+          <td class="memname">using <a class="el" href="#a89f2278e19298e6a915e66f9ce93cbca">tatami::OracleOrNullPtr</a> = typename std::conditional&lt;oracle_, std::shared_ptr&lt;const <a class="el" href="classtatami_1_1Oracle.html">Oracle</a>&lt;Index_&gt; &gt;, std::nullptr_t&gt;::type</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<dl class="tparams"><dt>Template Parameters</dt><dd>
+  <table class="tparams">
+    <tr><td class="paramname">oracle_</td><td>Whether an oracle is in use. </td></tr>
+    <tr><td class="paramname">Index_</td><td>Integer type of the row/column indices.</td></tr>
+  </table>
+  </dd>
+</dl>
+<p>Resolves to a shared pointer to a <code>const <a class="el" href="classtatami_1_1Oracle.html" title="Predict future access requests on the target dimension.">Oracle</a>&lt;Index_&gt;</code> if <code>oracle_ = true</code>, otherwise a <code>std::nullptr_t</code>. This is intended for templated functions to easily switch between myopic and oracular overloads of <code><a class="el" href="classtatami_1_1Matrix.html#a0b6b1ae7819fad55cf7bf5587b7e5a4b">Matrix::dense()</a></code> or <code><a class="el" href="classtatami_1_1Matrix.html#af84772cc4e911a87948d45a1edcabbd0">Matrix::sparse()</a></code>. </p>
 
 </div>
 </div>
@@ -2751,30 +2766,6 @@ template&lt;bool pass_, typename OutputValue_ , typename InputValue_ , typename 
 
 </div>
 </div>
-<a id="a812af1bfb04773bf28da8549c3e6e5ee" name="a812af1bfb04773bf28da8549c3e6e5ee"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a812af1bfb04773bf28da8549c3e6e5ee">&#9670;&#160;</a></span>MaybeOracle</h2>
-
-<div class="memitem">
-<div class="memproto">
-<div class="memtemplate">
-template&lt;bool oracle_, typename Index_ &gt; </div>
-      <table class="memname">
-        <tr>
-          <td class="memname">using <a class="el" href="#a812af1bfb04773bf28da8549c3e6e5ee">tatami::MaybeOracle</a> = typename std::conditional&lt;oracle_, std::shared_ptr&lt;const <a class="el" href="classtatami_1_1Oracle.html">Oracle</a>&lt;Index_&gt; &gt;, bool&gt;::type</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-<dl class="tparams"><dt>Template Parameters</dt><dd>
-  <table class="tparams">
-    <tr><td class="paramname">oracle_</td><td>Whether an oracle should be supplied. </td></tr>
-    <tr><td class="paramname">Index_</td><td>Row/column index type, should be integer.</td></tr>
-  </table>
-  </dd>
-</dl>
-<p>Maybe an <code><a class="el" href="classtatami_1_1Oracle.html" title="Predict future access requests on the target dimension.">Oracle</a></code>, maybe a placeholder boolean, depending on <code>oracle_</code>. </p>
-
-</div>
-</div>
 <h2 class="groupheader">Enumeration Type Documentation</h2>
 <a id="a0a2ecaf58e2b69bb4a808e814aeb16a1" name="a0a2ecaf58e2b69bb4a808e814aeb16a1"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a0a2ecaf58e2b69bb4a808e814aeb16a1">&#9670;&#160;</a></span>DimensionSelectionType</h2>
@@ -3633,180 +3624,6 @@ template&lt;typename Container_ , typename Index_ , typename ... Args_&gt; </div
   </table>
   </dd>
 </dl>
-
-</div>
-</div>
-<a id="aafaa3018899e59eeb0172091a53cee87" name="aafaa3018899e59eeb0172091a53cee87"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aafaa3018899e59eeb0172091a53cee87">&#9670;&#160;</a></span>make_Extractor() <span class="overload">[1/3]</span></h2>
-
-<div class="memitem">
-<div class="memproto">
-<div class="memtemplate">
-template&lt;bool sparse_, bool oracle_, typename Value_ , typename Index_ &gt; </div>
-      <table class="memname">
-        <tr>
-          <td class="memname">std::unique_ptr&lt; <a class="el" href="#a61e307f87e00e2cae106359a1ec0c2ef">Extractor</a>&lt; sparse_, oracle_, Value_, Index_ &gt; &gt; tatami::make_Extractor </td>
-          <td>(</td>
-          <td class="paramtype">const <a class="el" href="classtatami_1_1Matrix.html">Matrix</a>&lt; Value_, Index_ &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>matrix</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">const bool</td>          <td class="paramname"><span class="paramname"><em>row</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype"><a class="el" href="#a812af1bfb04773bf28da8549c3e6e5ee">MaybeOracle</a>&lt; oracle_, Index_ &gt;</td>          <td class="paramname"><span class="paramname"><em>oracle</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">const <a class="el" href="structtatami_1_1Options.html">tatami::Options</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>opt</em></span>&#160;)</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-<p>Create a new <code>Extractor</code> that fetches the entire extent of each element of the target dimension. This is intended to be used in templated code that switches between dense/sparse and myopic/oracular extraction.</p>
-<dl class="tparams"><dt>Template Parameters</dt><dd>
-  <table class="tparams">
-    <tr><td class="paramname">sparse_</td><td>Whether to perform sparse retrieval. </td></tr>
-    <tr><td class="paramname">oracle_</td><td>Whether an oracle should be supplied. </td></tr>
-    <tr><td class="paramname">Value_</td><td>Numeric type of the matrix value. </td></tr>
-    <tr><td class="paramname">Index_</td><td>Integer type of the row/column index.</td></tr>
-  </table>
-  </dd>
-</dl>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramdir">[in]</td><td class="paramname">matrix</td><td>A <code><a class="el" href="classtatami_1_1Matrix.html" title="Virtual class for a matrix.">tatami::Matrix</a></code> object to iterate over. </td></tr>
-    <tr><td class="paramdir"></td><td class="paramname">row</td><td>Whether to create a row-wise extractor, i.e., the rows are the target dimension. </td></tr>
-    <tr><td class="paramdir"></td><td class="paramname">oracle</td><td>Pointer to an oracle if <code>oracle_ = true</code>, otherwise a placeholder boolean that is ignored. </td></tr>
-    <tr><td class="paramdir"></td><td class="paramname">opt</td><td>Additional arguments to pass to the relevant <code><a class="el" href="classtatami_1_1Matrix.html#a0b6b1ae7819fad55cf7bf5587b7e5a4b">Matrix::dense()</a></code> or <code><a class="el" href="classtatami_1_1Matrix.html#af84772cc4e911a87948d45a1edcabbd0">Matrix::sparse()</a></code> overload.</td></tr>
-  </table>
-  </dd>
-</dl>
-<dl class="section return"><dt>Returns</dt><dd>Pointer to an <code>Extractor</code> to access elements of the target dimension of <code>matrix</code>. </dd></dl>
-
-</div>
-</div>
-<a id="a6448d6d49a0ecd620fc3f7a153534df9" name="a6448d6d49a0ecd620fc3f7a153534df9"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a6448d6d49a0ecd620fc3f7a153534df9">&#9670;&#160;</a></span>make_Extractor() <span class="overload">[2/3]</span></h2>
-
-<div class="memitem">
-<div class="memproto">
-<div class="memtemplate">
-template&lt;bool sparse_, bool oracle_, typename Value_ , typename Index_ &gt; </div>
-      <table class="memname">
-        <tr>
-          <td class="memname">std::unique_ptr&lt; <a class="el" href="#a61e307f87e00e2cae106359a1ec0c2ef">Extractor</a>&lt; sparse_, oracle_, Value_, Index_ &gt; &gt; tatami::make_Extractor </td>
-          <td>(</td>
-          <td class="paramtype">const <a class="el" href="classtatami_1_1Matrix.html">Matrix</a>&lt; Value_, Index_ &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>matrix</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">const bool</td>          <td class="paramname"><span class="paramname"><em>row</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype"><a class="el" href="#a812af1bfb04773bf28da8549c3e6e5ee">MaybeOracle</a>&lt; oracle_, Index_ &gt;</td>          <td class="paramname"><span class="paramname"><em>oracle</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">Index_</td>          <td class="paramname"><span class="paramname"><em>block_start</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">Index_</td>          <td class="paramname"><span class="paramname"><em>block_length</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">const <a class="el" href="structtatami_1_1Options.html">tatami::Options</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>opt</em></span>&#160;)</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-<p>Create a new <code>Extractor</code> that fetches a contiguous block of each element of the target dimension. This is intended to be used in templated code that switches between dense/sparse and myopic/oracular extraction.</p>
-<dl class="tparams"><dt>Template Parameters</dt><dd>
-  <table class="tparams">
-    <tr><td class="paramname">sparse_</td><td>Whether to perform sparse retrieval. </td></tr>
-    <tr><td class="paramname">oracle_</td><td>Whether an oracle should be supplied. </td></tr>
-    <tr><td class="paramname">Value_</td><td>Numeric type of the matrix value. </td></tr>
-    <tr><td class="paramname">Index_</td><td>Integer type of the row/column index.</td></tr>
-  </table>
-  </dd>
-</dl>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramdir">[in]</td><td class="paramname">matrix</td><td>A <code><a class="el" href="classtatami_1_1Matrix.html" title="Virtual class for a matrix.">tatami::Matrix</a></code> object to iterate over. </td></tr>
-    <tr><td class="paramdir"></td><td class="paramname">row</td><td>Whether to create a row-wise extractor, i.e., the rows are the target dimension. </td></tr>
-    <tr><td class="paramdir"></td><td class="paramname">oracle</td><td>Pointer to an oracle if <code>oracle_ = true</code>, otherwise a placeholder boolean that is ignored. </td></tr>
-    <tr><td class="paramdir"></td><td class="paramname">block_start,block_length,opt</td><td>Additional arguments to pass to the relevant <code><a class="el" href="classtatami_1_1Matrix.html#a0b6b1ae7819fad55cf7bf5587b7e5a4b">Matrix::dense()</a></code> or <code><a class="el" href="classtatami_1_1Matrix.html#af84772cc4e911a87948d45a1edcabbd0">Matrix::sparse()</a></code> overload.</td></tr>
-  </table>
-  </dd>
-</dl>
-<dl class="section return"><dt>Returns</dt><dd>Pointer to an <code>Extractor</code> to access a block of each element of the target dimension of <code>matrix</code>. </dd></dl>
-
-</div>
-</div>
-<a id="a954ab2a00530d9481ff994b9e1b2693b" name="a954ab2a00530d9481ff994b9e1b2693b"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a954ab2a00530d9481ff994b9e1b2693b">&#9670;&#160;</a></span>make_Extractor() <span class="overload">[3/3]</span></h2>
-
-<div class="memitem">
-<div class="memproto">
-<div class="memtemplate">
-template&lt;bool sparse_, bool oracle_, typename Value_ , typename Index_ &gt; </div>
-      <table class="memname">
-        <tr>
-          <td class="memname">std::unique_ptr&lt; <a class="el" href="#a61e307f87e00e2cae106359a1ec0c2ef">Extractor</a>&lt; sparse_, oracle_, Value_, Index_ &gt; &gt; tatami::make_Extractor </td>
-          <td>(</td>
-          <td class="paramtype">const <a class="el" href="classtatami_1_1Matrix.html">Matrix</a>&lt; Value_, Index_ &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>matrix</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">const bool</td>          <td class="paramname"><span class="paramname"><em>row</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype"><a class="el" href="#a812af1bfb04773bf28da8549c3e6e5ee">MaybeOracle</a>&lt; oracle_, Index_ &gt;</td>          <td class="paramname"><span class="paramname"><em>oracle</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype"><a class="el" href="#a1a9c70ebcfa94bba3fea89202868f22f">VectorPtr</a>&lt; Index_ &gt;</td>          <td class="paramname"><span class="paramname"><em>indices_ptr</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">const <a class="el" href="structtatami_1_1Options.html">tatami::Options</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>opt</em></span>&#160;)</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-<p>Create a new <code>Extractor</code> that fetches an indexed subset of each element of the target dimension. This is intended to be used in templated code that switches between dense/sparse and myopic/oracular extraction.</p>
-<dl class="tparams"><dt>Template Parameters</dt><dd>
-  <table class="tparams">
-    <tr><td class="paramname">sparse_</td><td>Whether to perform sparse retrieval. </td></tr>
-    <tr><td class="paramname">oracle_</td><td>Whether an oracle should be supplied. </td></tr>
-    <tr><td class="paramname">Value_</td><td>Numeric type of the matrix value. </td></tr>
-    <tr><td class="paramname">Index_</td><td>Integer type of the row/column index.</td></tr>
-  </table>
-  </dd>
-</dl>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramdir">[in]</td><td class="paramname">matrix</td><td>A <code><a class="el" href="classtatami_1_1Matrix.html" title="Virtual class for a matrix.">tatami::Matrix</a></code> object to iterate over. </td></tr>
-    <tr><td class="paramdir"></td><td class="paramname">row</td><td>Whether to create a row-wise extractor, i.e., the rows are the target dimension. </td></tr>
-    <tr><td class="paramdir"></td><td class="paramname">oracle</td><td>Pointer to an oracle if <code>oracle_ = true</code>, otherwise a placeholder boolean that is ignored. </td></tr>
-    <tr><td class="paramdir"></td><td class="paramname">indices_ptr,opt</td><td>Additional arguments to pass to the relevant <code><a class="el" href="classtatami_1_1Matrix.html#a0b6b1ae7819fad55cf7bf5587b7e5a4b">Matrix::dense()</a></code> or <code><a class="el" href="classtatami_1_1Matrix.html#af84772cc4e911a87948d45a1edcabbd0">Matrix::sparse()</a></code> overload.</td></tr>
-  </table>
-  </dd>
-</dl>
-<dl class="section return"><dt>Returns</dt><dd>Pointer to an <code>Extractor</code> to access an indexed subset of each element of the target dimension of <code>matrix</code>. </dd></dl>
 
 </div>
 </div>

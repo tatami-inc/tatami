@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['maybeoracle_0',['MaybeOracle',['../namespacetatami.html#a812af1bfb04773bf28da8549c3e6e5ee',1,'tatami']]]
+  ['numericmatrix_0',['NumericMatrix',['../namespacetatami.html#ae0438743ada096f37f307404851849ff',1,'tatami']]]
 ];

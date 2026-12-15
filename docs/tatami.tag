@@ -358,12 +358,6 @@
     <namespace>tatami</namespace>
   </compound>
   <compound kind="file">
-    <name>make_Extractor.hpp</name>
-    <path>tatami/utils/</path>
-    <filename>make__Extractor_8hpp.html</filename>
-    <namespace>tatami</namespace>
-  </compound>
-  <compound kind="file">
     <name>make_Wrapper.hpp</name>
     <path>tatami/utils/</path>
     <filename>make__Wrapper_8hpp.html</filename>
@@ -6750,6 +6744,27 @@
       <anchor>a06803687627cc35e5ef41a887f5e5fad</anchor>
       <arglist>(bool row, VectorPtr&lt; Index_ &gt; indices_ptr, const Options &amp;opt) const =0</arglist>
     </member>
+    <member kind="function">
+      <type>std::unique_ptr&lt; MyopicDenseExtractor&lt; Value_, Index_ &gt; &gt;</type>
+      <name>dense</name>
+      <anchorfile>classtatami_1_1Matrix.html</anchorfile>
+      <anchor>a4cb1352f283bafa6cc404d32ceb54c34</anchor>
+      <arglist>(bool row, std::nullptr_t not_oracle, const Options &amp;opt) const</arglist>
+    </member>
+    <member kind="function">
+      <type>std::unique_ptr&lt; MyopicDenseExtractor&lt; Value_, Index_ &gt; &gt;</type>
+      <name>dense</name>
+      <anchorfile>classtatami_1_1Matrix.html</anchorfile>
+      <anchor>a7a5c259969ab79d9d4326b9cc37de0e8</anchor>
+      <arglist>(bool row, std::nullptr_t not_oracle, Index_ block_start, Index_ block_length, const Options &amp;opt) const</arglist>
+    </member>
+    <member kind="function">
+      <type>std::unique_ptr&lt; MyopicDenseExtractor&lt; Value_, Index_ &gt; &gt;</type>
+      <name>dense</name>
+      <anchorfile>classtatami_1_1Matrix.html</anchorfile>
+      <anchor>a11da2b149d2cac5987d39f5ff1471009</anchor>
+      <arglist>(bool row, std::nullptr_t not_oracle, VectorPtr&lt; Index_ &gt; indices_ptr, const Options &amp;opt) const</arglist>
+    </member>
     <member kind="function" virtualness="pure">
       <type>virtual std::unique_ptr&lt; MyopicSparseExtractor&lt; Value_, Index_ &gt; &gt;</type>
       <name>sparse</name>
@@ -6770,6 +6785,27 @@
       <anchorfile>classtatami_1_1Matrix.html</anchorfile>
       <anchor>a59d055aed809a2036c10c1fce92bd036</anchor>
       <arglist>(bool row, VectorPtr&lt; Index_ &gt; indices_ptr, const Options &amp;opt) const =0</arglist>
+    </member>
+    <member kind="function">
+      <type>std::unique_ptr&lt; MyopicSparseExtractor&lt; Value_, Index_ &gt; &gt;</type>
+      <name>sparse</name>
+      <anchorfile>classtatami_1_1Matrix.html</anchorfile>
+      <anchor>a2cae5a7b932757926db80113ce33277b</anchor>
+      <arglist>(bool row, std::nullptr_t not_oracle, const Options &amp;opt) const</arglist>
+    </member>
+    <member kind="function">
+      <type>std::unique_ptr&lt; MyopicSparseExtractor&lt; Value_, Index_ &gt; &gt;</type>
+      <name>sparse</name>
+      <anchorfile>classtatami_1_1Matrix.html</anchorfile>
+      <anchor>a51b7fd03bc2240f0071054d188c07c6a</anchor>
+      <arglist>(bool row, std::nullptr_t not_oracle, Index_ block_start, Index_ block_length, const Options &amp;opt) const</arglist>
+    </member>
+    <member kind="function">
+      <type>std::unique_ptr&lt; MyopicSparseExtractor&lt; Value_, Index_ &gt; &gt;</type>
+      <name>sparse</name>
+      <anchorfile>classtatami_1_1Matrix.html</anchorfile>
+      <anchor>a2b074d46c1b75953c4ca5f4ca91d5b5c</anchor>
+      <arglist>(bool row, std::nullptr_t not_oracle, VectorPtr&lt; Index_ &gt; indices_ptr, const Options &amp;opt) const</arglist>
     </member>
     <member kind="function" virtualness="pure">
       <type>virtual std::unique_ptr&lt; OracularDenseExtractor&lt; Value_, Index_ &gt; &gt;</type>
@@ -7260,6 +7296,13 @@
       <name>PredictionIndex</name>
       <anchorfile>namespacetatami.html</anchorfile>
       <anchor>acdedcc902be98f3bd38f3507b906971c</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="typedef">
+      <type>typename std::conditional&lt; oracle_, std::shared_ptr&lt; const Oracle&lt; Index_ &gt; &gt;, std::nullptr_t &gt;::type</type>
+      <name>OracleOrNullPtr</name>
+      <anchorfile>namespacetatami.html</anchorfile>
+      <anchor>a89f2278e19298e6a915e66f9ce93cbca</anchor>
       <arglist></arglist>
     </member>
     <member kind="typedef">
@@ -7766,13 +7809,6 @@
       <anchor>add55c44e96392e7c562ac87fce83f11d</anchor>
       <arglist></arglist>
     </member>
-    <member kind="typedef">
-      <type>typename std::conditional&lt; oracle_, std::shared_ptr&lt; const Oracle&lt; Index_ &gt; &gt;, bool &gt;::type</type>
-      <name>MaybeOracle</name>
-      <anchorfile>namespacetatami.html</anchorfile>
-      <anchor>a812af1bfb04773bf28da8549c3e6e5ee</anchor>
-      <arglist></arglist>
-    </member>
     <member kind="enumeration">
       <type></type>
       <name>DimensionSelectionType</name>
@@ -7942,27 +7978,6 @@
       <anchorfile>namespacetatami.html</anchorfile>
       <anchor>a61b43d2b751c7fcca6815f3be929d4d3</anchor>
       <arglist>(Container_ &amp;container, const Index_ x, Args_ &amp;&amp;... args)</arglist>
-    </member>
-    <member kind="function">
-      <type>std::unique_ptr&lt; Extractor&lt; sparse_, oracle_, Value_, Index_ &gt; &gt;</type>
-      <name>make_Extractor</name>
-      <anchorfile>namespacetatami.html</anchorfile>
-      <anchor>aafaa3018899e59eeb0172091a53cee87</anchor>
-      <arglist>(const Matrix&lt; Value_, Index_ &gt; &amp;matrix, const bool row, MaybeOracle&lt; oracle_, Index_ &gt; oracle, const tatami::Options &amp;opt)</arglist>
-    </member>
-    <member kind="function">
-      <type>std::unique_ptr&lt; Extractor&lt; sparse_, oracle_, Value_, Index_ &gt; &gt;</type>
-      <name>make_Extractor</name>
-      <anchorfile>namespacetatami.html</anchorfile>
-      <anchor>a6448d6d49a0ecd620fc3f7a153534df9</anchor>
-      <arglist>(const Matrix&lt; Value_, Index_ &gt; &amp;matrix, const bool row, MaybeOracle&lt; oracle_, Index_ &gt; oracle, Index_ block_start, Index_ block_length, const tatami::Options &amp;opt)</arglist>
-    </member>
-    <member kind="function">
-      <type>std::unique_ptr&lt; Extractor&lt; sparse_, oracle_, Value_, Index_ &gt; &gt;</type>
-      <name>make_Extractor</name>
-      <anchorfile>namespacetatami.html</anchorfile>
-      <anchor>a954ab2a00530d9481ff994b9e1b2693b</anchor>
-      <arglist>(const Matrix&lt; Value_, Index_ &gt; &amp;matrix, const bool row, MaybeOracle&lt; oracle_, Index_ &gt; oracle, VectorPtr&lt; Index_ &gt; indices_ptr, const tatami::Options &amp;opt)</arglist>
     </member>
     <member kind="function">
       <type>MyopicDenseWrapper&lt; Value_, Index_ &gt;</type>
